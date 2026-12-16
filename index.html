@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Basiacco-gotchi</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ff6a1a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Basiacco">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="claude:search" content="A virtual pet in an egg-shaped handheld toy with a small green pixel LCD screen. You look after a tiny pixel man who keeps asking for a beer in a squeaky chip-tune voice: send him to work for coins, buy him drinks, put him to bed, call his worried mother and clean up the empty bottles. Daily challenges and stats that change in real time, like a classic digital pet keychain.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Comic+Neue:wght@700&family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1f3a3a;--band:#294b4a;--txt:#f6f1dc;--ink:#1e1a18;--shell:#ff6a1a;--shell2:#d94e0a;--lcd:#b7c49a;--px:#24301c;--gold:#ffd23f;--red:#e63946}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--txt);font:700 16px/1.45 "Comic Neue",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Archivo Black",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#wrap{max-width:1000px;margin:0 auto;padding:12px 14px 28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:760px){#wrap{grid-template-columns:minmax(0,1fr)}}
+#dev{position:relative;margin:28px auto 0;width:min(340px,92vw);aspect-ratio:.82;border-radius:50% 50% 46% 46%/56% 56% 44% 44%;background:radial-gradient(circle at 34% 26%,#ffb27a 0,var(--shell) 32%,var(--shell2) 100%);border:5px solid var(--ink);box-shadow:8px 10px 0 #00000055;display:flex;flex-direction:column;align-items:center;padding-top:15%}
+#dev::before{content:"";position:absolute;top:-30px;left:50%;width:46px;height:46px;margin-left:-23px;border:7px solid #c9c9c9;border-radius:50%;z-index:-1}
+#brand{font-family:"Archivo Black",sans-serif;font-size:18px;color:#fff;text-shadow:2px 2px 0 var(--ink);margin-bottom:8px}
+#bez{background:#3a2a20;border:4px solid var(--ink);border-radius:20px;padding:12px;width:72%}
+#lcd{display:block;width:100%;image-rendering:pixelated;background:var(--lcd);border-radius:6px;box-shadow:inset 0 0 0 3px #8e9a76}
+#say{margin-top:8px;min-height:44px;width:86%;text-align:center;font-family:"Silkscreen",monospace;font-size:13px;line-height:1.3;color:var(--ink);background:#fffbe8;border:3px solid var(--ink);border-radius:12px;padding:6px 8px;visibility:hidden}
+#abc{display:flex;gap:18px;margin-top:10px}
+#abc button{width:48px;height:48px;border-radius:50%;border:4px solid var(--ink);background:var(--gold);font-family:"Archivo Black",sans-serif;color:var(--ink);box-shadow:3px 4px 0 var(--ink)}
+#abc button:active{transform:translate(2px,3px);box-shadow:1px 1px 0 var(--ink)}
+#menuLbl{font-family:"Silkscreen",monospace;font-size:13px;color:#fff;text-shadow:1px 1px 0 var(--ink);margin-top:6px}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+</style>
+<div id="wrap">
+<section>
+  <div id="dev">
+    <div id="brand">BASIACCO-GOTCHI</div>
+    <div id="bez"><canvas id="lcd" width="192" height="144" aria-label="Zaslon: mali digitalni Basiacco"></canvas></div>
+    <div id="say" aria-live="polite"></div>
+    <div id="abc"><button id="bA" type="button" aria-label="Naslednja izbira">A</button><button id="bB" type="button" aria-label="Potrdi">B</button><button id="bC" type="button" aria-label="Prekliči">C</button></div>
+    <div id="menuLbl">A izbira · B potrdi</div>
+  </div>
+</section>
+<style>
+#side h1{font-size:clamp(28px,4.5vw,42px);color:var(--gold);text-shadow:3px 3px 0 var(--ink);margin-bottom:4px}
+#side>p{margin:0 0 12px;opacity:.9}
+#acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.b{background:#fffbe8;color:var(--ink);border:3px solid var(--ink);border-radius:12px;min-height:48px;padding:8px 12px;box-shadow:4px 4px 0 var(--ink);font-size:16px;text-align:left}
+.b:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.b small{display:block;font-size:13px;opacity:.75}
+.b.sel{background:var(--gold)}
+.b:disabled{opacity:.45;cursor:not-allowed}
+#stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+.st{background:var(--band);border-radius:10px;padding:8px 10px}
+.st small{display:block;font-size:13px;opacity:.85}
+.st b{font-family:"Archivo Black",sans-serif;font-weight:400;font-size:19px}
+.hs{display:flex;gap:4px;margin-top:5px}.hs i{flex:1;height:10px;border-radius:3px;background:#00000055}.hs i.on{background:var(--gold)}.hs.bad i.on{background:var(--red)}
+#chal{background:#fffbe8;color:var(--ink);border:3px solid var(--ink);border-radius:12px;padding:10px 12px;box-shadow:4px 4px 0 var(--ink)}
+#chal h2{font-size:18px;margin-bottom:6px}
+#chal li{margin:3px 0}
+#chal ul{margin:0;padding-left:20px}
+.done{text-decoration:line-through;opacity:.6}
+#row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+#row .b{text-align:center}
+#note{font-size:13px;opacity:.75;margin:10px 0 0}
+</style>
+<section id="side">
+  <h1>Basiacco-gotchi</h1>
+  <p>Mali digitalni Basiacco živi v tvojem telefonu. Ko je žejen, ti s čip-glaskom to tudi pove. Skrbi zanj: delo, bira, spanec in mama.</p>
+  <div id="acts"></div>
+  <div id="stats"></div>
+  <div id="chal"><h2>Današnji izzivi</h2><ul id="chL"></ul></div>
+  <div id="row"><button class="b" id="snd" type="button">Zvok: vklop</button><button class="b" id="mus" type="button">Pesem: izklop</button><button class="b" data-v="bas" type="button">Glas: Basiacco</button><button class="b" data-v="fab" type="button">Glas: Fabricio</button><button class="b" data-v="mama" type="button">Glas: mama</button><button class="b" id="reset" type="button">Nov Basiacco</button><button class="b" id="inst" type="button" hidden>Namesti aplikacijo</button></div>
+  <p id="note">Basiacco živi v realnem času, tudi ko je stran zaprta. Napredek se shrani.</p>
+</section>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const KEY = 'basiacco_gotchi_v1';
+const nowMs = () => Date.now();
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+const LINES = { ask: 'Pap pa bel... dame una bira!', mama: 'Ma stellina mia bella, vien casa, te prego!', cagar: 'Ma va cagar diocaan!', cagar2: 'Ma va cagaaaar...', mama2: 'Stellina mia bela, va casa te prego!' };
+
+// ---------------- chip voice
+let AC = null, NOISE = null, soundOn = true;
+function ac() {
+  try {
+    if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); const n = AC.createBuffer(1, AC.sampleRate * .5, AC.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; NOISE = n; }
+    if (AC.state === 'suspended') AC.resume();
+  } catch (e) { AC = null; }
+  return AC;
+}
+const FORM = { a: [800, 1250], e: [480, 1900], i: [300, 2300], o: [500, 900], u: [340, 720] };
+function sylls(text) {
+  const out = [];
+  for (const raw of text.toLowerCase().split(/\s+/)) {
+    const w = raw.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, '');
+    if (w) (w.match(/[^aeiou]*[aeiou]+(?:[^aeiou]+$)?/g) || [w]).forEach(s => out.push(s));
+    if (/[.…,!?]/.test(raw)) out.push(raw.includes('.') || raw.includes('…') ? '||' : '|');
+  }
+  return out;
+}
+function voice(text, base, wave = 'square') {
+  const a = ac(); if (!a || !soundOn) return;
+  const out = a.createGain(); out.gain.value = .22;
+  const crush = a.createWaveShaper(); const c = new Float32Array(256);
+  for (let i = 0; i < 256; i++) { const x = i / 255 * 2 - 1; c[i] = Math.round(x * 5) / 5; }
+  crush.curve = c; crush.connect(out); out.connect(a.destination);
+  let t = a.currentTime + .03;
+  const list = sylls(text);
+  list.forEach((s, k) => {
+    if (s === '|') { t += .12; return; } if (s === '||') { t += .32; return; }
+    const v = (s.match(/[aeiou]/) || ['a'])[0], c0 = s[0], end = !/[aeiou]$/.test(s);
+    const dur = .1 + (end ? .05 : 0) + (k === list.length - 1 ? .12 : 0);
+    // consonant onset
+    if ('pbtdkcgq'.includes(c0)) burst(t, .025, 2500, crush);
+    else if ('szfvx'.includes(c0)) burst(t, .06, 5200, crush), t += .03;
+    else if ('mn'.includes(c0)) { hum(t, .05, base * .7, crush); t += .04; }
+    const o = a.createOscillator(); o.type = wave;
+    const f = base * (1 + (Math.random() - .5) * .18) * (k === list.length - 1 ? .9 : 1);
+    o.frequency.setValueAtTime(f * 1.08, t); o.frequency.linearRampToValueAtTime(f, t + dur * .5);
+    if ('rl'.includes(c0)) { o.frequency.setValueAtTime(f * 1.2, t); o.frequency.linearRampToValueAtTime(f, t + .04); }
+    const g = a.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + .012); g.gain.setValueAtTime(1, t + dur * .7); g.gain.linearRampToValueAtTime(0, t + dur);
+    const [f1, f2] = FORM[v];
+    for (const [ff, q, gv] of [[f1, 5, .9], [f2, 7, .6]]) { const bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = ff; bp.Q.value = q; const gg = a.createGain(); gg.gain.value = gv * 2.2; o.connect(bp).connect(gg).connect(g); }
+    const dry = a.createGain(); dry.gain.value = .15; o.connect(dry).connect(g);
+    g.connect(crush); o.start(t); o.stop(t + dur + .02);
+    if (end && 'ptkc'.includes(s[s.length - 1])) burst(t + dur - .01, .02, 3000, crush);
+    t += dur + .035;
+  });
+}
+function burst(t, d, f, dest) { const a = AC, s = a.createBufferSource(); s.buffer = NOISE; const bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; const g = a.createGain(); g.gain.setValueAtTime(.7, t); g.gain.exponentialRampToValueAtTime(.001, t + d); s.connect(bp).connect(g).connect(dest); s.start(t); s.stop(t + d + .02); }
+function hum(t, d, f, dest) { const a = AC, o = a.createOscillator(); o.type = 'triangle'; o.frequency.value = f; const g = a.createGain(); g.gain.setValueAtTime(.5, t); g.gain.linearRampToValueAtTime(0, t + d); o.connect(g).connect(dest); o.start(t); o.stop(t + d + .02); }
+function beep(f, d, when = 0, v = .06) { const a = ac(); if (!a || !soundOn) return; const o = a.createOscillator(), g = a.createGain(); o.type = 'square'; o.frequency.value = f; g.gain.setValueAtTime(v, a.currentTime + when); g.gain.exponentialRampToValueAtTime(.0001, a.currentTime + when + d); o.connect(g).connect(a.destination); o.start(a.currentTime + when); o.stop(a.currentTime + when + d + .03); }
+const V = { bas: t => voice(t, 560), mama: t => voice(t, 760, 'triangle'), fab: t => voice(t, 200, 'sawtooth') };
+
+// ---------------- pixel art (# dark, + mid)
+const SP = {
+  bas: [
+    '.....######.....', '....#++++++#....', '...#++++++++#...', '..#..........#..', '..#..##..##..#..', '.#...##..##...#.',
+    '.#............#.', '.#...######...#.', '..#.##....##.#..', '..#..##..##..#..', '...#..####..#...', '....##....##....',
+    '...#..#..#..#...', '..#...#..#...#..', '..#....##....#..', '..#....##....#..', '...#...##...#...', '....########....',
+    '....##....##....', '...###....###...'],
+  basBlink: null,
+  mama: [
+    '......####......', '.....#++++#.....', '......####......', '....########....', '...#++++++++#...', '..#..........#..',
+    '..#.###..###.#..', '..#.#.#..#.#.#..', '..#.####.###.#..', '..#..........#..', '...#...##...#...', '....##....##....',
+    '...#.+.+.+..#...', '..#.+.+.+.+..#..', '..#..######..#..', '..#..#....#..#..', '...#.#....#.#...', '....##....##....',
+    '.....#....#.....', '....##....##....'],
+  fab: [
+    '.....######.....', '...##......##...', '..##........##..', '.###.##..##.###.', '.##..........##.', '..#..........#..',
+    '..#.########.#..', '..#.##....##.#..', '...#...##...#...', '....##....##....', '...#.#.##.#.#...', '..#..#.##.#..#..',
+    '..#..#.##.#..#..', '..#..######..#..', '..#..#....#..#..', '...#.#....#.#...', '....##....##....', '....##....##....'],
+  beer: ['.###.', '#####', '#++##.', '#++#.#', '#++##.', '####.'],
+  bottle: ['.#.', '.#.', '###', '#+#', '###'],
+  coin: ['.##.', '#++#', '#++#', '.##.'],
+  zz: ['####', '..#.', '.#..', '####'],
+  bang: ['#', '#', '#', '.', '#'],
+  heart: ['.#.#.', '#####', '.###.', '..#..'],
+  cyp: ['..#..', '.###.', '.###.', '#####', '#####', '.###.', '..#..'],
+  moon: ['.##.', '#...', '#...', '.##.'],
+  shovel: ['.#', '.#', '.#', '###', '###'],
+  house: ['....##....', '..######..', '.########.', '##########', '.#......#.', '.#.##.#.#.', '.#.##.#.#.', '.########.'],
+};
+SP.basBlink = SP.bas.map((r, i) => i === 4 || i === 5 ? r.replace(/##/g, '..') : r);
+const lcd = $('lcd'), L = lcd.getContext('2d'), PX = 4, GW = 48, GH = 36;
+const C = { '#': '#24301c', '+': '#5f6e48' };
+function spr(name, x, y, flip = false, inv = false) {
+  const s = SP[name]; if (!s) return;
+  s.forEach((row, j) => { for (let i = 0; i < row.length; i++) { const ch = flip ? row[row.length - 1 - i] : row[i]; if (ch === '#' || ch === '+') { L.fillStyle = inv ? (ch === '#' ? '#b7c49a' : '#8e9a76') : C[ch]; L.fillRect((x + i) * PX, (y + j) * PX, PX, PX); } } });
+}
+function ptext(s, x, y, inv) { L.fillStyle = inv ? '#b7c49a' : '#24301c'; L.font = '8px Silkscreen, monospace'; L.textBaseline = 'top'; L.fillText(s, x * PX, y * PX); }
+
+// ---------------- state
+function newPet() { const n = nowMs(); return { born: n, saved: n, thirst: 30, energy: 80, worry: 10, fab: 70, coins: 4, belly: 0, bottles: 0, sleep: false, act: null, closedUntil: 0, nextAsk: n + 15000, day: today(), dayStats: { credit: 0, earned: 0, calls: 0, cleaned: 0, homeEarly: false }, trophies: 0, doneToday: [] }; }
+let st = null;
+try { const raw = localStorage.getItem(KEY); if (raw) st = JSON.parse(raw); } catch (e) {}
+if (!st || !st.born) st = newPet();
+
+const CHALL = [
+  ['credit', 'Dobi 3 bire brez šoldov', d => d.credit >= 3],
+  ['home', 'Spravi ga domov (spat) pred polnočjo', d => d.homeEarly],
+  ['earned', 'Zasluži 10 šoldov v službi', d => d.earned >= 10],
+  ['calls', 'Trikrat pokliči mamo', d => d.calls >= 3],
+  ['cleaned', 'Dvakrat pospravi steklenice', d => d.cleaned >= 2],
+];
+function todays() { const d = new Date(), h = d.getDate() * 7 + d.getMonth() * 3; return [CHALL[h % 5], CHALL[(h + 2) % 5]]; }
+
+function hour() { const d = new Date(); return d.getHours() + d.getMinutes() / 60; }
+const isNight = () => { const h = hour(); return h >= 22 || h < 6; };
+
+// advance real time (also catches up after the page was closed, max 3 h)
+function tick(ms) {
+  const m = Math.min(ms, 3 * 3600e3) / 60000;
+  if (st.day !== today()) { st.day = today(); st.dayStats = { credit: 0, earned: 0, calls: 0, cleaned: 0, homeEarly: false }; st.doneToday = []; }
+  if (st.sleep) { st.energy += 10 * m; st.thirst += 1.5 * m; st.worry -= 8 * m; }
+  else { st.thirst += 7 * m; st.energy -= (isNight() ? 5 : 3) * m; st.worry += (isNight() ? 7 : 3.5) * m; }
+  st.fab += (st.bottles >= 4 ? -2 : 1.5) * m;
+  for (const k of ['thirst', 'energy', 'worry', 'fab']) st[k] = clamp(st[k], 0, 100);
+  if (st.act && nowMs() >= st.act.until) endAct();
+}
+function save() {
+  st.saved = nowMs();
+  try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
+  dbSave();
+}
+// optional cloud save (same pet on every device), falls back silently
+let dbRef = null, dbBusy = null;
+function dbSave() { if (!dbRef) return; const data = JSON.parse(JSON.stringify(st)); dbBusy = (dbBusy || Promise.resolve()).then(() => dbRef.set({ pet: data })).catch(() => {}); }
+(async () => {
+  try {
+    const db = await window.claude?.use?.('db'), u = await window.claude?.use?.('user'); if (!db || !u) return;
+    const id = await u.id(); if (!id) return;
+    const ref = db.doc('data/users/' + id + '/gotchi');
+    const snap = await ref.get();
+    if (snap.exists && !snap.metadata?.fromCache) { const p = snap.data().pet; if (p && p.saved > st.saved) { st = JSON.parse(JSON.stringify(p)); tick(nowMs() - st.saved); } }
+    dbRef = ref; if (!snap.exists) dbSave();
+  } catch (e) {}
+})();
+
+// ---------------- speech bubble
+let sayT = 0;
+function say(text, who = 'bas', voiceOn = true) {
+  const el = $('say'); el.textContent = text; el.style.visibility = 'visible';
+  clearTimeout(sayT); sayT = setTimeout(() => { el.style.visibility = 'hidden'; }, 3800);
+  if (voiceOn) { const c = CLIPS[text]; if (c && soundOn) { try { c.currentTime = 0; c.play().catch(() => V[who](text)); } catch (e) { V[who](text); } } else V[who](text); }
+}
+const CLIPS = {};
+for (const [t, f] of [[LINES.ask, 'ask.mp3'], [LINES.mama, 'mama.mp3'], [LINES.cagar, 'cagar.mp3'], [LINES.cagar2, 'cagar2.mp3'], [LINES.mama2, 'mama2.mp3'], ['Grazie Fabricio!', 'grazie.mp3'], ['Maledetta patente!', 'patente.mp3'], ['Xe za neto, orco dio!!', 'neto.mp3'], ['Massa straco...', 'straco.mp3'], ['Go-go lavorà...', 'lavora.mp3'], ['Buona notte...', 'notte.mp3'], ['Eh?! Xe za matina?', 'matina.mp3'], ['Ciao! Son el picio Basiacco!', 'ciao.mp3'], ['Ultima bira, te ga capì??', 'conto.mp3']]) { const a = new Audio(f); a.preload = 'auto'; a.volume = .9; a.addEventListener('play', () => { try { music.volume = .1; } catch (e) {} }); a.addEventListener('ended', () => { try { music.volume = .35; } catch (e) {} }); CLIPS[t] = a; }
+
+// ---------------- actions
+function startAct(type, sec, extra = {}) { st.act = { type, until: nowMs() + sec * 1000, at: nowMs(), ...extra }; }
+function endAct() {
+  const a = st.act; st.act = null;
+  if (!a) return;
+  if (a.type === 'work') { const c = 3; st.coins += c; st.dayStats.earned += c; say('Fini! +' + c + ' šoldi', 'bas', false); beep(1200, .08); beep(1500, .1, .1); }
+  if (a.type === 'mama' && a.home) { st.sleep = true; }
+  check(); save(); ui();
+}
+const busy = () => !!st.act && st.act.type !== 'ask';
+const ACTS = [
+  ['beer', 'Daj mu biro', () => st.coins >= 2 ? '2 šolda' : 'na upanje pri Fabriciu'],
+  ['work', 'V službo', () => '+3 šoldi, utrudi ga'],
+  ['walk', 'Sprehod po Formavivi', () => 'manjši trebuh'],
+  ['mama', 'Pokliči mamo', () => 'mama manj skrbi'],
+  ['sleep', 'Spat domov', () => st.sleep ? 'zbudi ga' : 'nabere energijo'],
+  ['clean', 'Pospravi steklenice', () => st.bottles + ' na tleh'],
+];
+function act(k) {
+  ac();
+  if (k === 'sleep') { st.sleep = !st.sleep; st.act = null; if (st.sleep) { const h = hour(); if (h >= 18 && h < 24) st.dayStats.homeEarly = true; say('Buona notte...', 'bas'); } else say('Eh?! Xe za matina?', 'bas'); return done(); }
+  if (st.sleep) { say('Zzz... (spi)', 'bas', false); return; }
+  if (busy()) { say('Zaseden je!', 'bas', false); return; }
+  if (k === 'beer') {
+    if (nowMs() < st.closedUntil) { say('Fabricio ga ne pusti v bar!', 'bas', false); return; }
+    if (st.coins >= 2) { st.coins -= 2; drinkUp(); say('Grazie Fabricio!', 'bas'); }
+    else if (Math.random() < st.fab / 120) { st.fab -= 15; st.dayStats.credit++; drinkUp(); say('Ultima bira, te ga capì??', 'fab'); }
+    else { st.fab -= 10; st.closedUntil = nowMs() + 90000; startAct('cagar', 3.2); say(LINES.cagar2, 'fab'); }
+  }
+  if (k === 'work') { if (st.energy < 15) { say('Massa straco...', 'bas'); return; } st.energy -= 15; st.thirst += 20; startAct('work', 25); say('Go-go lavorà...', 'bas'); }
+  if (k === 'walk') { if (st.energy < 10) { say('Massa straco...', 'bas'); return; } st.energy -= 10; st.thirst += 10; st.belly = Math.max(0, st.belly - 8); startAct('walk', 6); say('Maledetta patente!', 'bas'); }
+  if (k === 'mama') { st.worry = Math.max(0, st.worry - 40); st.dayStats.calls++; startAct('mama', 4); say(LINES.mama2, 'mama'); }
+  if (k === 'clean') { if (!st.bottles) { say('Xe za neto, orco dio!!', 'bas'); return; } st.bottles = 0; st.dayStats.cleaned++; beep(900, .05); beep(700, .05, .07); say('Xe za neto, orco dio!!', 'bas'); }
+  done();
+}
+function drinkUp() { st.thirst = Math.max(0, st.thirst - 45); st.belly = Math.min(60, st.belly + 6); st.bottles = Math.min(8, st.bottles + 1); st.fab = Math.min(100, st.fab + 3); st.worry += 6; startAct('drink', 2.4); beep(520, .1); beep(780, .12, .1); }
+function done() { for (const k of ['thirst', 'energy', 'worry', 'fab']) st[k] = clamp(st[k], 0, 100); check(); save(); ui(); }
+function check() {
+  for (const [id, , ok] of todays()) if (!st.doneToday.includes(id) && ok(st.dayStats)) { st.doneToday.push(id); st.trophies++; st.coins += 5; setTimeout(() => { say('Izziv opravljen! +5 šoldi', 'bas', false); beep(880, .1); beep(1100, .1, .12); beep(1320, .2, .24); }, 600); }
+}
+
+// automatic events
+function auto() {
+  if (st.sleep || busy()) return;
+  if (st.worry >= 100) { startAct('mama', 4.5, { home: true }); st.worry = 50; say(LINES.mama2, 'mama'); save(); return; }
+  if (st.thirst >= 60 && nowMs() >= st.nextAsk) { st.nextAsk = nowMs() + rnd(20000, 30000); startAct('ask', 2.8); say(LINES.ask, 'bas'); }
+}
+
+// ---------------- render LCD
+function draw() {
+  const t = performance.now() / 1000, f2 = Math.floor(t * 2) % 2, inv = st.sleep && !(preview && nowMs() < preview.until);
+  L.fillStyle = inv ? '#24301c' : '#b7c49a'; L.fillRect(0, 0, 192, 144);
+  // faint LCD grid
+  L.fillStyle = inv ? 'rgba(183,196,154,.06)' : 'rgba(36,48,28,.06)'; for (let x = 0; x < GW; x++) L.fillRect(x * PX, 0, 1, 144); for (let y = 0; y < GH; y++) L.fillRect(0, y * PX, 192, 1);
+  const a = preview && nowMs() < preview.until ? preview.type : (st.act ? st.act.type : null);
+  if (isNight() && !inv) spr('moon', 42, 1);
+  if (st.sleep && !(preview && nowMs() < preview.until)) {
+    spr('house', 4, 22, false, true);
+    spr('basBlink', 22, 13, false, true);
+    spr('zz', 38 + f2, 6 - f2, false, true); spr('zz', 42, 2, false, true);
+    return;
+  }
+  if (a === 'walk') {
+    const off = Math.floor(t * 6) % 12;
+    for (let i = -1; i < 5; i++) spr('cyp', 48 - ((i * 12 + off) % 60) - 6, 25);
+    spr(f2 ? 'bas' : 'basBlink', 16, 12 + f2);
+    return;
+  }
+  if (a === 'work') {
+    const x = 8 + Math.floor((Math.sin(t * 1.5) + 1) * 8);
+    spr('bas', x, 12 + f2); spr('shovel', x + 16, 22 - f2);
+    if (f2) spr('coin', 40, 4);
+    return;
+  }
+  if (a === 'mama') {
+    spr('bas', 3, 14); spr('mama', 27, 14 + f2); if (f2) spr('heart', 21, 6);
+    return;
+  }
+  if (a === 'fabcalm') { spr('bas', 3, 14); spr('fab', 28, 16 + f2); spr('zz', 42, 6 - f2); return; }
+  if (a === 'cagar') {
+    const sh = Math.floor(t * 20) % 2;
+    spr('bas', 2 + sh, 14); spr('fab', 28 - sh, 16);
+    spr('bang', 24, 4); spr('bang', 26, 4); spr('bang', 28, 4);
+    return;
+  }
+  // idle / drink / ask
+  const bx = 10 + (a ? 0 : Math.round(Math.sin(t * .8) * 3)), by = 13 + (f2 && a !== 'drink' ? 1 : 0);
+  const blink = Math.floor(t * 1.3) % 6 === 0;
+  spr(blink ? 'basBlink' : 'bas', bx, by);
+  if (a === 'drink') spr('beer', bx + 10, by + 5 - f2 * 3);
+  else spr('beer', bx + 15, by + 12);
+  if (st.belly > 20) { L.fillStyle = '#24301c'; L.fillRect((bx + 3) * PX, (by + 15) * PX, PX, PX); L.fillRect((bx + 12) * PX, (by + 15) * PX, PX, PX); }
+  if (a === 'ask' || st.thirst >= 60) { if (f2 || a === 'ask') spr('bang', bx + 18, 3); spr('beer', bx + 20, 3); }
+  for (let i = 0; i < st.bottles; i++) spr('bottle', 32 + (i % 4) * 4, 30 - Math.floor(i / 4) * 6);
+  if (nowMs() < st.closedUntil) ptext('BAR X', 34, 2);
+}
+
+// ---------------- side UI
+function hearts(v, bad) { const n = Math.round(v / 25); return `<div class="hs${bad ? ' bad' : ''}">${[0, 1, 2, 3].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div>`; }
+let sel = 0;
+function ui() {
+  $('acts').innerHTML = ACTS.map(([k, n, sub], i) => `<button class="b${i === sel ? ' sel' : ''}" data-k="${k}" type="button">${n}<small>${sub()}</small></button>`).join('');
+  const age = Math.floor((nowMs() - st.born) / 86400000);
+  $('stats').innerHTML = [
+    ['Žeja', hearts(st.thirst, true)], ['Energija', hearts(st.energy)], ['Mama skrbi', hearts(st.worry, true)], ['Fabricio ga ima rad', hearts(st.fab)],
+    ['Šoldi', `<b>${st.coins}</b>`], ['Trebuh', `<b>${(95 + st.belly / 4).toFixed(1)} kg</b>`], ['Starost', `<b>${age} ${age === 1 ? 'dan' : 'dni'}</b>`], ['Trofeje', `<b>${st.trophies}</b>`],
+  ].map(([l, v]) => `<div class="st"><small>${l}</small>${v}</div>`).join('');
+  $('chL').innerHTML = todays().map(([id, txt]) => `<li class="${st.doneToday.includes(id) ? 'done' : ''}">${txt}</li>`).join('');
+}
+$('acts').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sel = ACTS.findIndex(a => a[0] === b.dataset.k); act(b.dataset.k); });
+$('bA').onclick = () => { ac(); sel = (sel + 1) % ACTS.length; beep(1000, .03); say(ACTS[sel][1], 'bas', false); ui(); };
+$('bB').onclick = () => { act(ACTS[sel][0]); };
+$('bC').onclick = () => { ac(); beep(600, .04); $('say').style.visibility = 'hidden'; };
+const music = new Audio('music.mp3'); music.loop = true; music.volume = .35; let musicOn = false;
+$('mus').onclick = () => { musicOn = !musicOn; if (musicOn) music.play().catch(() => { musicOn = false; $('mus').textContent = 'Pesem: izklop'; }); else music.pause(); $('mus').textContent = musicOn ? 'Pesem: vklop' : 'Pesem: izklop'; };
+$('snd').onclick = () => { soundOn = !soundOn; $('snd').textContent = soundOn ? 'Zvok: vklop' : 'Zvok: izklop'; ac(); };
+let preview = null;
+$('row').addEventListener('click', e => {
+  const v = e.target.closest('[data-v]')?.dataset.v; if (!v) return; ac();
+  if (v === 'bas') { say(LINES.ask, 'bas'); preview = { type: 'ask', until: nowMs() + 2600 }; }
+  if (v === 'fab') { say(LINES.cagar2, 'fab'); preview = { type: 'fabcalm', until: nowMs() + 3000 }; }
+  if (v === 'mama') { say(LINES.mama2, 'mama'); preview = { type: 'mama', until: nowMs() + 3000 }; }
+});
+let armed = false;
+$('reset').onclick = () => {
+  if (!armed) { armed = true; $('reset').textContent = 'Res? Klikni še enkrat'; setTimeout(() => { armed = false; $('reset').textContent = 'Nov Basiacco'; }, 3000); return; }
+  st = newPet(); armed = false; $('reset').textContent = 'Nov Basiacco'; save(); ui(); say('Ciao! Son el picio Basiacco!', 'bas');
+};
+
+// ---------------- boot
+tick(nowMs() - (st.saved || nowMs()));
+ui();
+let lastT = nowMs(), lastSave = nowMs();
+function frame() {
+  const n = nowMs(); tick(n - lastT); lastT = n;
+  auto(); draw();
+  if (n - lastSave > 10000) { lastSave = n; save(); ui(); }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+setInterval(ui, 3000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+window.claude?.hot?.snapshot?.(() => st);
+// installable app (PWA): offline cache + install button
+if ('serviceWorker' in navigator && location.protocol !== 'file:') { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} }
+let instEv = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); instEv = e; $('inst').hidden = false; });
+$('inst').onclick = async () => { if (!instEv) return; instEv.prompt(); try { await instEv.userChoice; } catch (e) {} instEv = null; $('inst').hidden = true; };
+addEventListener('appinstalled', () => { $('inst').hidden = true; });
+}
+</script>
+</body>
+</html>
