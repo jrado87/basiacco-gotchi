@@ -184,6 +184,7 @@ const SP = {
   rain: ['..###..', '.#####.', '#######', '.......', '.#.#.#.', '#.#.#..', '.#.#.#.'],
   house: ['....##....', '..######..', '.########.', '##########', '.#......#.', '.#.##.#.#.', '.#.##.#.#.', '.########.'],
 };
+SP.basLie = SP.bas[0].split('').map((_, i) => SP.bas.map((r, j) => SP.bas[SP.bas.length - 1 - j][i]).join(''));
 SP.basBlink = SP.bas.map((r, i) => i === 4 || i === 5 ? r.replace(/##/g, '..') : r);
 const lcd = $('lcd'), L = lcd.getContext('2d'), PX = 4, GW = 48, GH = 36;
 const C = { '#': '#24301c', '+': '#5f6e48' };
@@ -251,7 +252,7 @@ function say(text, who = 'bas', voiceOn = true) {
 }
 const CLIPS = {};
 const BURP = new Audio('rutto.mp3'); BURP.preload = 'auto';
-for (const [t, f] of [[LINES.ask, 'ask.mp3'], [LINES.mama, 'mama.mp3'], [LINES.cagar, 'cagar.mp3'], [LINES.cagar2, 'cagar2.mp3'], [LINES.mama2, 'mama2.mp3'], ['Grazie Fabricio!', 'grazie.mp3'], ['Maledetta patente!', 'patente.mp3'], ['Xe za neto, orco dio!!', 'neto.mp3'], ['Zzz... (spi)', 'smrcanje.mp3'], ['Pa bel, dame subito una bira che sto per crepar de sede!', 'crepar.mp3'], ['Va segar erba!', 'segar.mp3'], ['Basiaccò!!! Disbrata quelle fiasche, too maare grega', 'fiasche.mp3'], ['Basiacco... massa straco...', 'straco.mp3'], ['Pa pa bel, me toca...', 'lavora.mp3'], ['Pa bel, son imbriago... vado dormir', 'notte.mp3'], ['Eh?! Xe za matina?', 'matina.mp3'], ['Ciao! Son el picio Basiacco!', 'ciao.mp3'], ['Ultima bira, te ga capì??', 'conto.mp3']]) { const a = new Audio(f); a.preload = 'auto'; a.volume = .9; a.addEventListener('play', () => { try { music.volume = .1; } catch (e) {} }); a.addEventListener('ended', () => { try { music.volume = .35; } catch (e) {} }); CLIPS[t] = a; }
+for (const [t, f] of [[LINES.ask, 'ask.mp3'], [LINES.mama, 'mama.mp3'], [LINES.cagar, 'cagar.mp3'], [LINES.cagar2, 'cagar2.mp3'], [LINES.mama2, 'mama2.mp3'], ['Grazie Fabricio!', 'grazie.mp3'], ['Maledetta patente!', 'patente.mp3'], ['Xe za neto, orco dio!!', 'neto.mp3'], ['Zzz... (spi)', 'smrcanje.mp3'], ['Orco dindio... non rivo nianca star in pie...', 'imbriago.mp3'], ['Pa bel, dame subito una bira che sto per crepar de sede!', 'crepar.mp3'], ['Va segar erba!', 'segar.mp3'], ['Basiaccò!!! Disbrata quelle fiasche, too maare grega', 'fiasche.mp3'], ['Basiacco... massa straco...', 'straco.mp3'], ['Pa pa bel, me toca...', 'lavora.mp3'], ['Pa bel, son imbriago... vado dormir', 'notte.mp3'], ['Eh?! Xe za matina?', 'matina.mp3'], ['Ciao! Son el picio Basiacco!', 'ciao.mp3'], ['Ultima bira, te ga capì??', 'conto.mp3']]) { const a = new Audio(f); a.preload = 'auto'; a.volume = .9; a.addEventListener('play', () => { try { music.volume = .1; } catch (e) {} }); a.addEventListener('ended', () => { try { music.volume = .35; } catch (e) {} }); CLIPS[t] = a; }
 // after "Grazie Fabricio!" he burps
 CLIPS['Grazie Fabricio!']?.addEventListener('ended', () => { if (!soundOn) return; setTimeout(() => { try { BURP.currentTime = 0; BURP.play().catch(() => {}); } catch (e) {} say('Buuurp!', 'bas', false); }, 150); });
 
@@ -261,6 +262,7 @@ function endAct() {
   const a = st.act; st.act = null;
   if (!a) return;
   if (a.type === 'work') { const c = 3; st.coins += c; st.dayStats.earned += c; say('Fini! +' + c + ' šoldi', 'bas', false); beep(1200, .08); beep(1500, .1, .1); }
+  if (a.type === 'drunk') { st.sleep = true; st.drunkSleep = true; setTimeout(() => say('Zzz... (spi)', 'bas'), 200); }
   if (a.type === 'mow') { drinkUp(); setTimeout(() => say('Grazie Fabricio!', 'bas'), 300); }
   if (a.type === 'mama' && a.home) { st.sleep = true; }
   check(); save(); ui();
@@ -271,7 +273,7 @@ const ACTS = [
   ['work', 'V službo', () => '+3 šoldi, utrudi ga'],
   ['walk', 'Sprehod po Formavivi', () => 'manjši trebuh'],
   ['mama', 'Pokliči mamo', () => 'mama manj skrbi'],
-  ['sleep', 'Spat domov', () => st.sleep ? 'zbudi ga' : 'nabere energijo'],
+  ['sleep', 'Spat domov', () => st.sleep ? (st.drunkSleep && st.thirst < 12.5 ? 'pijan spi, ne da se ga zbudit' : 'zbudi ga') : 'nabere energijo'],
   ['clean', 'Pospravi steklenice', () => st.bottles + ' na tleh'],
   ['mow', 'Va segar erba', () => 'pokosi travo, zasluži biro'],
   ['weather', 'Vreme v Piranu', () => 'napoved za 2 dni'],
@@ -280,6 +282,8 @@ function act(k) {
   ac();
   if (st.dead) { say('Basiacco xe in Paradiso... Klikni "Nov Basiacco".', 'bas', false); return; }
   if (k === 'weather') { forecast(); return; }
+  if (k === 'sleep' && st.sleep && st.drunkSleep && st.thirst < 12.5) { say('Zzz... (spi)', 'bas'); setTimeout(() => say('Preveč je pijan. Zbudi ga, ko bo spet žejen.', 'bas', false), 2500); return; }
+  if (k === 'sleep' && st.sleep) st.drunkSleep = false;
   if (k === 'sleep') { st.sleep = !st.sleep; st.act = null; if (st.sleep) { const h = hour(); if (h >= 18 && h < 24) st.dayStats.homeEarly = true; say('Pa bel, son imbriago... vado dormir', 'bas'); } else say('Eh?! Xe za matina?', 'bas'); return done(); }
   if (st.sleep) { say('Zzz... (spi)', 'bas'); return; }
   if (busy()) { say('Zaseden je!', 'bas', false); return; }
@@ -298,6 +302,8 @@ function act(k) {
 }
 function drinkUp() {
   st.lastDrink = nowMs();
+  st.streak = (st.streak || []).filter(x => nowMs() - x < 15 * 60000); st.streak.push(nowMs());
+  if (st.streak.length >= 3) { st.streak = []; const late = st.bottles === 2 ? 8000 : 3300; setTimeout(() => getDrunk(), late); }
   if (st.bottles === 2) setTimeout(() => { preview = { type: 'cagar', until: nowMs() + 4500 }; say('Basiaccò!!! Disbrata quelle fiasche, too maare grega', 'fab'); }, 3200); st.thirst = Math.max(0, st.thirst - 45); st.belly = Math.min(60, st.belly + 6); st.bottles = Math.min(8, st.bottles + 1); st.fab = Math.min(100, st.fab + 3); st.worry += 6; startAct('drink', 2.4); beep(520, .1); beep(780, .12, .1); }
 function done() { for (const k of ['thirst', 'energy', 'worry', 'fab']) st[k] = clamp(st[k], 0, 100); check(); save(); ui(); }
 function check() {
@@ -340,6 +346,11 @@ async function forecast() {
 }
 
 // automatic events
+function getDrunk() {
+  if (st.dead) return;
+  st.thirst = 0; st.act = null; preview = null;
+  startAct('drunk', 9.6); say('Orco dindio... non rivo nianca star in pie...', 'bas'); ui();
+}
 const DAY = 86400000, WARN_D = 3, DIE_D = 4;
 const dryDays = () => (nowMs() - (st.lastDrink || nowMs())) / DAY;
 function checkDeath() {
@@ -384,6 +395,11 @@ function draw() {
     return;
   }
   if (isNight() && !inv) spr('moon', 42, 1);
+  if (st.sleep && st.drunkSleep && !(preview && nowMs() < preview.until)) {
+    spr('basLie', 10, 18, false, true); spr('beer', 32, 28, false, true);
+    spr('zz', 34 + f2, 8 - f2, false, true); spr('zz', 40, 3, false, true);
+    return;
+  }
   if (st.sleep && !(preview && nowMs() < preview.until)) {
     spr('house', 4, 22, false, true);
     spr('basBlink', 22, 13, false, true);
@@ -394,6 +410,16 @@ function draw() {
     const off = Math.floor(t * 6) % 12;
     for (let i = -1; i < 5; i++) spr('cyp', 48 - ((i * 12 + off) % 60) - 6, 25);
     spr(f2 ? 'bas' : 'basBlink', 16, 12 + f2);
+    return;
+  }
+  if (a === 'drunk') {
+    const k = clamp((nowMs() - st.act.at) / (st.act.until - st.act.at), 0, 1);
+    if (k < .85) {
+      const sx = Math.round(Math.sin(t * 2.3) * 4 + Math.sin(t * 5.1) * 1.5);
+      spr(Math.floor(t * 1.7) % 3 ? 'basBlink' : 'bas', 14 + sx, 13 + (Math.floor(t * 3) % 2));
+      spr('beer', 30 + sx, 18 + Math.round(Math.sin(t * 3) * 2));
+      if (Math.floor(t * 1.2) % 2) { L.fillStyle = '#24301c'; L.fillRect((32 + sx) * PX, 6 * PX, PX * 2, PX * 2); L.fillRect((35 + sx) * PX, 3 * PX, PX, PX); }
+    } else { spr('basLie', 12, 18); spr('beer', 34, 28); }
     return;
   }
   if (a === 'mow') {
