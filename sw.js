@@ -1,12 +1,16 @@
-// Basiacco-gotchi offline cache. Bump VERSION when files change.
-const VERSION = 'basiacco-v1';
-const FILES = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png',   'ask.mp3',   'cagar.mp3',   'cagar2.mp3',   'ciao.mp3',   'conto.mp3',   'grazie.mp3',   'lavora.mp3',   'mama.mp3',   'mama2.mp3',   'matina.mp3',   'music.mp3',   'neto.mp3',   'notte.mp3',   'patente.mp3',   'straco.mp3', ];
-self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+// Basiacco-gotchi: always fetch the newest files from the server when online,
+// fall back to the saved copy when offline. No version bump needed for updates.
+const CACHE = 'basiacco';
+const FILES = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'w_d_rain.mp3', 'w_d_sun.mp3', 'w_p_rain.mp3', 'w_p_sun.mp3', 'ask.mp3', 'cagar.mp3', 'cagar2.mp3', 'ciao.mp3', 'conto.mp3', 'grazie.mp3', 'lavora.mp3', 'mama.mp3', 'mama2.mp3', 'matina.mp3', 'music.mp3', 'neto.mp3', 'notte.mp3', 'patente.mp3', 'straco.mp3', ];
+self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
-  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request).then(res => {
-    if (res.ok && new URL(e.request.url).origin === location.origin) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(e.request, copy)); }
-    return res;
-  }).catch(() => caches.match('index.html'))));
+  const req = e.request;
+  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  e.respondWith(
+    fetch(req, { cache: 'no-cache' }).then(res => {
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+      return res;
+    }).catch(() => caches.match(req, { ignoreSearch: true }).then(hit => hit || caches.match('index.html')))
+  );
 });

@@ -6,6 +6,15 @@ Digitalni ljubljenček v slogu Tamagotchija. Mali pikselni Basiacco prosi za bir
 
 V repozitoriju odpri **Settings → Pages**, pod *Source* izberi vejo `main` in mapo `/ (root)`, shrani. Čez minuto je igra na naslovu `https://<uporabnik>.github.io/<repozitorij>/`.
 
+## Vreme
+
+Gumb **Vreme v Piranu** prebere pravo napoved za jutri in pojutrišnjem z [Open-Meteo](https://open-meteo.com) (brezplačno, brez ključa). Basiacco reče:
+
+- dež: „Doman / Dopodoman butta piova in saline!“
+- sonce: „Doman / Dopodoman sol spacca piere!“
+
+Za dež šteje: dežna ali nevihtna koda, vsaj 1 mm padavin ali vsaj 60 % verjetnost. Vse ostalo je sonce.
+
 ## Namestitev kot aplikacija
 
 Ko je igra na GitHub Pages, odpri povezavo na telefonu:
@@ -14,7 +23,10 @@ Ko je igra na GitHub Pages, odpri povezavo na telefonu:
 - **iPhone (Safari):** **Deli → Dodaj na začetni zaslon**.
 
 Basiacco dobi svojo ikono, odpre se čez cel zaslon in deluje tudi brez interneta.
-Ko spremeniš datoteke, v `sw.js` povečaj `VERSION` (npr. `basiacco-v2`), da telefoni dobijo novo verzijo.
+## Posodobitve
+
+Posodobitve so avtomatske. Ko na GitHub naložiš spremenjene datoteke, jih vsak telefon dobi sam, ko naslednjič odpre aplikacijo z internetom. Ni treba ničesar znova nameščati in nobene številke verzije spreminjati.
+GitHub Pages potrebuje po nalaganju 1–2 minuti, da objavi spremembe. Brez interneta aplikacija deluje z zadnjo shranjeno verzijo.
 
 ## Igranje lokalno
 
@@ -30,4 +42,5 @@ in odpri `http://localhost:8000`.
 
 - `index.html` – celotna igra
 - `manifest.json`, `sw.js`, `icon-*.png` – da se igra namesti kot aplikacija in deluje brez interneta
+- `w_*.mp3` – vremenske napovedi
 - `*.mp3` – glasovi (Basiacco, Fabricio, mama) in pesem „Basiacco – Mamaaaa“

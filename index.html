@@ -174,6 +174,8 @@ const SP = {
   cyp: ['..#..', '.###.', '.###.', '#####', '#####', '.###.', '..#..'],
   moon: ['.##.', '#...', '#...', '.##.'],
   shovel: ['.#', '.#', '.#', '###', '###'],
+  sun: ['...#...', '.#.#.#.', '..###..', '#######', '..###..', '.#.#.#.', '...#...'],
+  rain: ['..###..', '.#####.', '#######', '.......', '.#.#.#.', '#.#.#..', '.#.#.#.'],
   house: ['....##....', '..######..', '.########.', '##########', '.#......#.', '.#.##.#.#.', '.#.##.#.#.', '.########.'],
 };
 SP.basBlink = SP.bas.map((r, i) => i === 4 || i === 5 ? r.replace(/##/g, '..') : r);
@@ -259,9 +261,11 @@ const ACTS = [
   ['mama', 'Pokliči mamo', () => 'mama manj skrbi'],
   ['sleep', 'Spat domov', () => st.sleep ? 'zbudi ga' : 'nabere energijo'],
   ['clean', 'Pospravi steklenice', () => st.bottles + ' na tleh'],
+  ['weather', 'Vreme v Piranu', () => 'napoved za 2 dni'],
 ];
 function act(k) {
   ac();
+  if (k === 'weather') { forecast(); return; }
   if (k === 'sleep') { st.sleep = !st.sleep; st.act = null; if (st.sleep) { const h = hour(); if (h >= 18 && h < 24) st.dayStats.homeEarly = true; say('Buona notte...', 'bas'); } else say('Eh?! Xe za matina?', 'bas'); return done(); }
   if (st.sleep) { say('Zzz... (spi)', 'bas', false); return; }
   if (busy()) { say('Zaseden je!', 'bas', false); return; }
@@ -283,6 +287,41 @@ function check() {
   for (const [id, , ok] of todays()) if (!st.doneToday.includes(id) && ok(st.dayStats)) { st.doneToday.push(id); st.trophies++; st.coins += 5; setTimeout(() => { say('Izziv opravljen! +5 šoldi', 'bas', false); beep(880, .1); beep(1100, .1, .12); beep(1320, .2, .24); }, 600); }
 }
 
+// weather for Piran (Open-Meteo, no key)
+const WX_URL = 'https://api.open-meteo.com/v1/forecast?latitude=45.528&longitude=13.568&daily=weather_code,precipitation_sum,precipitation_probability_max,temperature_2m_max,temperature_2m_min&timezone=Europe%2FLjubljana&forecast_days=3';
+const WX_KEY = 'basiacco_wx';
+let wxShow = null;
+const WX = { d: { rain: 'Doman butta piova in saline!', sun: 'Doman sol spacca piere!' }, p: { rain: 'Dopodoman butta piova in saline!', sun: 'Dopodoman sol spacca piere!' } };
+const WXC = {};
+for (const [d, f] of [['d', 'w_d_'], ['p', 'w_p_']]) for (const k of ['rain', 'sun']) { const a = new Audio(f + k + '.mp3'); a.preload = 'auto'; WXC[WX[d][k]] = a; }
+async function forecast() {
+  let daily = null, old = false;
+  say('Speta... vardo el ciel...', 'bas', false);
+  try {
+    const r = await fetch(WX_URL, { cache: 'no-store' }); if (!r.ok) throw 0;
+    daily = (await r.json()).daily; try { localStorage.setItem(WX_KEY, JSON.stringify({ at: nowMs(), daily })); } catch (e) {}
+  } catch (e) {
+    try { const c = JSON.parse(localStorage.getItem(WX_KEY)); if (c && nowMs() - c.at < 2 * 86400e3) { daily = c.daily; old = true; } } catch (e2) {}
+  }
+  if (!daily) { say('Ni interneta, ne vidi neba...', 'bas', false); return; }
+  const day = i => {
+    const code = daily.weather_code[i], sum = daily.precipitation_sum[i] || 0, prob = daily.precipitation_probability_max?.[i] ?? 0;
+    return { rain: code >= 51 || sum >= 1 || prob >= 60, lo: Math.round(daily.temperature_2m_min[i]), hi: Math.round(daily.temperature_2m_max[i]) };
+  };
+  const d1 = day(1), d2 = day(2);
+  const l1 = WX.d[d1.rain ? 'rain' : 'sun'], l2 = WX.p[d2.rain ? 'rain' : 'sun'];
+  wxShow = { d1, d2, until: nowMs() + 9000 };
+  const tag = old ? ' (zadnja napoved)' : '';
+  const say2 = () => say(l2 + ' ' + d2.lo + '–' + d2.hi + ' °C', 'bas', false);
+  say(l1 + ' ' + d1.lo + '–' + d1.hi + ' °C' + tag, 'bas', false);
+  const c1 = WXC[l1], c2 = WXC[l2];
+  if (soundOn && c1 && c2) {
+    try { music.volume = .1; } catch (e) {}
+    c1.currentTime = 0; c1.onended = () => { say2(); c2.currentTime = 0; c2.play().catch(() => {}); c2.onended = () => { try { music.volume = .35; } catch (e) {} }; };
+    c1.play().catch(() => setTimeout(say2, 2500));
+  } else setTimeout(say2, 2600);
+}
+
 // automatic events
 function auto() {
   if (st.sleep || busy()) return;
@@ -297,6 +336,14 @@ function draw() {
   // faint LCD grid
   L.fillStyle = inv ? 'rgba(183,196,154,.06)' : 'rgba(36,48,28,.06)'; for (let x = 0; x < GW; x++) L.fillRect(x * PX, 0, 1, 144); for (let y = 0; y < GH; y++) L.fillRect(0, y * PX, 192, 1);
   const a = preview && nowMs() < preview.until ? preview.type : (st.act ? st.act.type : null);
+  if (wxShow && nowMs() < wxShow.until) {
+    L.fillStyle = '#b7c49a'; L.fillRect(0, 0, 192, 144);
+    spr(f2 ? 'bas' : 'basBlink', 1, 14);
+    spr(wxShow.d1.rain ? 'rain' : 'sun', 22, 6 + (f2 && !wxShow.d1.rain ? 1 : 0)); ptext('DOMAN', 19, 15); ptext(wxShow.d1.lo + '-' + wxShow.d1.hi, 20, 19);
+    spr(wxShow.d2.rain ? 'rain' : 'sun', 38, 6 + (f2 && !wxShow.d2.rain ? 1 : 0)); ptext('DOPO', 36, 15); ptext(wxShow.d2.lo + '-' + wxShow.d2.hi, 36, 19);
+    ptext('PIRAN', 27, 29);
+    return;
+  }
   if (isNight() && !inv) spr('moon', 42, 1);
   if (st.sleep && !(preview && nowMs() < preview.until)) {
     spr('house', 4, 22, false, true);
@@ -386,7 +433,18 @@ setInterval(ui, 3000);
 document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
 window.claude?.hot?.snapshot?.(() => st);
 // installable app (PWA): offline cache + install button
-if ('serviceWorker' in navigator && location.protocol !== 'file:') { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} }
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  try {
+    const hadSW = !!navigator.serviceWorker.controller; let reloaded = false;
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+      const check = () => reg.update().catch(() => {});
+      addEventListener('focus', check); document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+      setInterval(check, 30 * 60 * 1000);
+    }).catch(() => {});
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadSW && !reloaded) { reloaded = true; save(); location.reload(); } });
+  } catch (e) {}
+}
+
 let instEv = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); instEv = e; $('inst').hidden = false; });
 $('inst').onclick = async () => { if (!instEv) return; instEv.prompt(); try { await instEv.userChoice; } catch (e) {} instEv = null; $('inst').hidden = true; };
