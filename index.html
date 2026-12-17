@@ -244,7 +244,7 @@ function say(text, who = 'bas', voiceOn = true) {
 }
 const CLIPS = {};
 const BURP = new Audio('rutto.mp3'); BURP.preload = 'auto';
-for (const [t, f] of [[LINES.ask, 'ask.mp3'], [LINES.mama, 'mama.mp3'], [LINES.cagar, 'cagar.mp3'], [LINES.cagar2, 'cagar2.mp3'], [LINES.mama2, 'mama2.mp3'], ['Grazie Fabricio!', 'grazie.mp3'], ['Maledetta patente!', 'patente.mp3'], ['Xe za neto, orco dio!!', 'neto.mp3'], ['Zzz... (spi)', 'smrcanje.mp3'], ['Va segar erba!', 'segar.mp3'], ['Basiaccò!!! Disbrata quelle fiasche, too maare grega', 'fiasche.mp3'], ['Massa straco...', 'straco.mp3'], ['Pa pa bel, me toca...', 'lavora.mp3'], ['Pa bel, son imbriago... vado dormir', 'notte.mp3'], ['Eh?! Xe za matina?', 'matina.mp3'], ['Ciao! Son el picio Basiacco!', 'ciao.mp3'], ['Ultima bira, te ga capì??', 'conto.mp3']]) { const a = new Audio(f); a.preload = 'auto'; a.volume = .9; a.addEventListener('play', () => { try { music.volume = .1; } catch (e) {} }); a.addEventListener('ended', () => { try { music.volume = .35; } catch (e) {} }); CLIPS[t] = a; }
+for (const [t, f] of [[LINES.ask, 'ask.mp3'], [LINES.mama, 'mama.mp3'], [LINES.cagar, 'cagar.mp3'], [LINES.cagar2, 'cagar2.mp3'], [LINES.mama2, 'mama2.mp3'], ['Grazie Fabricio!', 'grazie.mp3'], ['Maledetta patente!', 'patente.mp3'], ['Xe za neto, orco dio!!', 'neto.mp3'], ['Zzz... (spi)', 'smrcanje.mp3'], ['Va segar erba!', 'segar.mp3'], ['Basiaccò!!! Disbrata quelle fiasche, too maare grega', 'fiasche.mp3'], ['Basiacco... massa straco...', 'straco.mp3'], ['Pa pa bel, me toca...', 'lavora.mp3'], ['Pa bel, son imbriago... vado dormir', 'notte.mp3'], ['Eh?! Xe za matina?', 'matina.mp3'], ['Ciao! Son el picio Basiacco!', 'ciao.mp3'], ['Ultima bira, te ga capì??', 'conto.mp3']]) { const a = new Audio(f); a.preload = 'auto'; a.volume = .9; a.addEventListener('play', () => { try { music.volume = .1; } catch (e) {} }); a.addEventListener('ended', () => { try { music.volume = .35; } catch (e) {} }); CLIPS[t] = a; }
 // after "Grazie Fabricio!" he burps
 CLIPS['Grazie Fabricio!']?.addEventListener('ended', () => { if (!soundOn) return; setTimeout(() => { try { BURP.currentTime = 0; BURP.play().catch(() => {}); } catch (e) {} say('Buuurp!', 'bas', false); }, 150); });
 
@@ -281,10 +281,10 @@ function act(k) {
     else if (Math.random() < st.fab / 120) { st.fab -= 15; st.dayStats.credit++; drinkUp(); say('Ultima bira, te ga capì??', 'fab'); }
     else { st.fab -= 10; st.closedUntil = nowMs() + 90000; startAct('cagar', 3.2); say(LINES.cagar2, 'fab'); }
   }
-  if (k === 'work') { if (st.energy < 15) { say('Massa straco...', 'bas'); return; } st.energy -= 15; st.thirst += 20; startAct('work', 25); say('Pa pa bel, me toca...', 'bas'); }
-  if (k === 'walk') { if (st.energy < 10) { say('Massa straco...', 'bas'); return; } st.energy -= 10; st.thirst += 10; st.belly = Math.max(0, st.belly - 8); startAct('walk', 6); say('Maledetta patente!', 'bas'); }
+  if (k === 'work') { if (st.energy < 15) { say('Basiacco... massa straco...', 'bas'); return; } st.energy -= 15; st.thirst += 20; startAct('work', 25); say('Pa pa bel, me toca...', 'bas'); }
+  if (k === 'walk') { if (st.energy < 10) { say('Basiacco... massa straco...', 'bas'); return; } st.energy -= 10; st.thirst += 10; st.belly = Math.max(0, st.belly - 8); startAct('walk', 6); say('Maledetta patente!', 'bas'); }
   if (k === 'mama') { st.worry = Math.max(0, st.worry - 40); st.dayStats.calls++; startAct('mama', 4); say(LINES.mama2, 'mama'); }
-  if (k === 'mow') { if (st.energy < 12) { say('Massa straco...', 'bas'); return; } st.energy -= 12; st.thirst += 15; startAct('mow', 15); say('Va segar erba!', 'fab'); }
+  if (k === 'mow') { if (st.energy < 12) { say('Basiacco... massa straco...', 'bas'); return; } st.energy -= 12; st.thirst += 15; startAct('mow', 15); say('Va segar erba!', 'fab'); }
   if (k === 'clean') { if (!st.bottles) { say('Xe za neto, orco dio!!', 'bas'); return; } st.bottles = 0; st.dayStats.cleaned++; beep(900, .05); beep(700, .05, .07); say('Xe za neto, orco dio!!', 'bas'); }
   done();
 }
