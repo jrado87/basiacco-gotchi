@@ -174,6 +174,7 @@ const SP = {
   cyp: ['..#..', '.###.', '.###.', '#####', '#####', '.###.', '..#..'],
   moon: ['.##.', '#...', '#...', '.##.'],
   shovel: ['.#', '.#', '.#', '###', '###'],
+  mower: ['.....#', '....#.', '####..', '#####.', '.#..#.'],
   sun: ['...#...', '.#.#.#.', '..###..', '#######', '..###..', '.#.#.#.', '...#...'],
   rain: ['..###..', '.#####.', '#######', '.......', '.#.#.#.', '#.#.#..', '.#.#.#.'],
   house: ['....##....', '..######..', '.########.', '##########', '.#......#.', '.#.##.#.#.', '.#.##.#.#.', '.########.'],
@@ -242,7 +243,7 @@ function say(text, who = 'bas', voiceOn = true) {
   if (voiceOn) { const c = CLIPS[text]; if (c && soundOn) { try { c.currentTime = 0; c.play().catch(() => V[who](text)); } catch (e) { V[who](text); } } else V[who](text); }
 }
 const CLIPS = {};
-for (const [t, f] of [[LINES.ask, 'ask.mp3'], [LINES.mama, 'mama.mp3'], [LINES.cagar, 'cagar.mp3'], [LINES.cagar2, 'cagar2.mp3'], [LINES.mama2, 'mama2.mp3'], ['Grazie Fabricio!', 'grazie.mp3'], ['Maledetta patente!', 'patente.mp3'], ['Xe za neto, orco dio!!', 'neto.mp3'], ['Zzz... (spi)', 'smrcanje.mp3'], ['Massa straco...', 'straco.mp3'], ['Go-go lavorà...', 'lavora.mp3'], ['Buona notte...', 'notte.mp3'], ['Eh?! Xe za matina?', 'matina.mp3'], ['Ciao! Son el picio Basiacco!', 'ciao.mp3'], ['Ultima bira, te ga capì??', 'conto.mp3']]) { const a = new Audio(f); a.preload = 'auto'; a.volume = .9; a.addEventListener('play', () => { try { music.volume = .1; } catch (e) {} }); a.addEventListener('ended', () => { try { music.volume = .35; } catch (e) {} }); CLIPS[t] = a; }
+for (const [t, f] of [[LINES.ask, 'ask.mp3'], [LINES.mama, 'mama.mp3'], [LINES.cagar, 'cagar.mp3'], [LINES.cagar2, 'cagar2.mp3'], [LINES.mama2, 'mama2.mp3'], ['Grazie Fabricio!', 'grazie.mp3'], ['Maledetta patente!', 'patente.mp3'], ['Xe za neto, orco dio!!', 'neto.mp3'], ['Zzz... (spi)', 'smrcanje.mp3'], ['Va segar erba!', 'segar.mp3'], ['Massa straco...', 'straco.mp3'], ['Go-go lavorà...', 'lavora.mp3'], ['Buona notte...', 'notte.mp3'], ['Eh?! Xe za matina?', 'matina.mp3'], ['Ciao! Son el picio Basiacco!', 'ciao.mp3'], ['Ultima bira, te ga capì??', 'conto.mp3']]) { const a = new Audio(f); a.preload = 'auto'; a.volume = .9; a.addEventListener('play', () => { try { music.volume = .1; } catch (e) {} }); a.addEventListener('ended', () => { try { music.volume = .35; } catch (e) {} }); CLIPS[t] = a; }
 
 // ---------------- actions
 function startAct(type, sec, extra = {}) { st.act = { type, until: nowMs() + sec * 1000, at: nowMs(), ...extra }; }
@@ -250,6 +251,7 @@ function endAct() {
   const a = st.act; st.act = null;
   if (!a) return;
   if (a.type === 'work') { const c = 3; st.coins += c; st.dayStats.earned += c; say('Fini! +' + c + ' šoldi', 'bas', false); beep(1200, .08); beep(1500, .1, .1); }
+  if (a.type === 'mow') { drinkUp(); setTimeout(() => say('Grazie Fabricio!', 'bas'), 300); }
   if (a.type === 'mama' && a.home) { st.sleep = true; }
   check(); save(); ui();
 }
@@ -261,6 +263,7 @@ const ACTS = [
   ['mama', 'Pokliči mamo', () => 'mama manj skrbi'],
   ['sleep', 'Spat domov', () => st.sleep ? 'zbudi ga' : 'nabere energijo'],
   ['clean', 'Pospravi steklenice', () => st.bottles + ' na tleh'],
+  ['mow', 'Va segar erba', () => 'pokosi travo, zasluži biro'],
   ['weather', 'Vreme v Piranu', () => 'napoved za 2 dni'],
 ];
 function act(k) {
@@ -278,6 +281,7 @@ function act(k) {
   if (k === 'work') { if (st.energy < 15) { say('Massa straco...', 'bas'); return; } st.energy -= 15; st.thirst += 20; startAct('work', 25); say('Go-go lavorà...', 'bas'); }
   if (k === 'walk') { if (st.energy < 10) { say('Massa straco...', 'bas'); return; } st.energy -= 10; st.thirst += 10; st.belly = Math.max(0, st.belly - 8); startAct('walk', 6); say('Maledetta patente!', 'bas'); }
   if (k === 'mama') { st.worry = Math.max(0, st.worry - 40); st.dayStats.calls++; startAct('mama', 4); say(LINES.mama2, 'mama'); }
+  if (k === 'mow') { if (st.energy < 12) { say('Massa straco...', 'bas'); return; } st.energy -= 12; st.thirst += 15; startAct('mow', 15); say('Va segar erba!', 'fab'); }
   if (k === 'clean') { if (!st.bottles) { say('Xe za neto, orco dio!!', 'bas'); return; } st.bottles = 0; st.dayStats.cleaned++; beep(900, .05); beep(700, .05, .07); say('Xe za neto, orco dio!!', 'bas'); }
   done();
 }
@@ -355,6 +359,14 @@ function draw() {
     const off = Math.floor(t * 6) % 12;
     for (let i = -1; i < 5; i++) spr('cyp', 48 - ((i * 12 + off) % 60) - 6, 25);
     spr(f2 ? 'bas' : 'basBlink', 16, 12 + f2);
+    return;
+  }
+  if (a === 'mow') {
+    const k = clamp((nowMs() - st.act.at) / (st.act.until - st.act.at), 0, 1), mx = Math.round(2 + k * 30);
+    L.fillStyle = '#24301c';
+    for (let x = 0; x < GW; x += 2) { const tall = x > mx + 20; L.fillRect(x * PX, (tall ? 31 : 33) * PX, PX, (tall ? 4 : 2) * PX); if (tall && (x / 2) % 2) L.fillRect((x + 1) * PX, 30 * PX, PX, PX); }
+    spr(f2 ? 'bas' : 'basBlink', mx, 13);
+    spr('mower', mx + 15, 28 + (f2 ? 0 : 1) - 1, true);
     return;
   }
   if (a === 'work') {
