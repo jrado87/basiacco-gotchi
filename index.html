@@ -243,7 +243,10 @@ function say(text, who = 'bas', voiceOn = true) {
   if (voiceOn) { const c = CLIPS[text]; if (c && soundOn) { try { c.currentTime = 0; c.play().catch(() => V[who](text)); } catch (e) { V[who](text); } } else V[who](text); }
 }
 const CLIPS = {};
+const BURP = new Audio('rutto.mp3'); BURP.preload = 'auto';
 for (const [t, f] of [[LINES.ask, 'ask.mp3'], [LINES.mama, 'mama.mp3'], [LINES.cagar, 'cagar.mp3'], [LINES.cagar2, 'cagar2.mp3'], [LINES.mama2, 'mama2.mp3'], ['Grazie Fabricio!', 'grazie.mp3'], ['Maledetta patente!', 'patente.mp3'], ['Xe za neto, orco dio!!', 'neto.mp3'], ['Zzz... (spi)', 'smrcanje.mp3'], ['Va segar erba!', 'segar.mp3'], ['Massa straco...', 'straco.mp3'], ['Pa pa bel, me toca...', 'lavora.mp3'], ['Pa bel, son imbriago... vado dormir', 'notte.mp3'], ['Eh?! Xe za matina?', 'matina.mp3'], ['Ciao! Son el picio Basiacco!', 'ciao.mp3'], ['Ultima bira, te ga capì??', 'conto.mp3']]) { const a = new Audio(f); a.preload = 'auto'; a.volume = .9; a.addEventListener('play', () => { try { music.volume = .1; } catch (e) {} }); a.addEventListener('ended', () => { try { music.volume = .35; } catch (e) {} }); CLIPS[t] = a; }
+// after "Grazie Fabricio!" he burps
+CLIPS['Grazie Fabricio!']?.addEventListener('ended', () => { if (!soundOn) return; setTimeout(() => { try { BURP.currentTime = 0; BURP.play().catch(() => {}); } catch (e) {} say('Buuurp!', 'bas', false); }, 150); });
 
 // ---------------- actions
 function startAct(type, sec, extra = {}) { st.act = { type, until: nowMs() + sec * 1000, at: nowMs(), ...extra }; }
