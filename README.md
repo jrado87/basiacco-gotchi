@@ -1,10 +1,18 @@
-# Basiacco-gotchi
+# Basiaccotchi
 
 Digitalni ljubljenček v slogu Tamagotchija. Mali pikselni Basiacco prosi za biro („Pap pa bel… dame una bira!“), hodi v službo, spi, kliče mamo in pospravlja steklenice. Živi v realnem času, tudi ko je stran zaprta. Napredek se shrani v brskalnik.
 
 ## Igranje na spletu (GitHub Pages)
 
 V repozitoriju odpri **Settings → Pages**, pod *Source* izberi vejo `main` in mapo `/ (root)`, shrani. Čez minuto je igra na naslovu `https://<uporabnik>.github.io/<repozitorij>/`.
+
+## Žeja in smrt
+
+Če Basiacco 3 dni ne dobi pijače, začne prositi „Pa bel, dame subito una bira che sto per crepar de sede!“ in na strani se pokaže rdeče opozorilo. Po 4 dneh umre od žeje (nagrobnik in duh). Z gumbom „Nov Basiacco“ dobiš novega, ki se šteje naprej (Basiacco št. 2, 3 …).
+
+## Pijan
+
+Če dobi 3 pijače v 15 minutah, se napije: žeja pade na nič, opoteka se, z zapletenim jezikom reče „Orco dindio… non rivo nianca star in pie…“, pade in zaspi. Zbudiš ga lahko šele, ko je spet vsaj malo žejen.
 
 ## Vreme
 
@@ -43,4 +51,4 @@ in odpri `http://localhost:8000`.
 - `index.html` – celotna igra
 - `manifest.json`, `sw.js`, `icon-*.png` – da se igra namesti kot aplikacija in deluje brez interneta
 - `w_*.mp3` – vremenske napovedi
-- `*.mp3` – glasovi (Basiacco, Fabricio, mama) in pesem „Basiacco – Mamaaaa“
+- `*.mp3` – glasovi (Basiacco, Fabricio, mama) in videospot „Basiacco – Mamaaaa“ (video.mp4)
