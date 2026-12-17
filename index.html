@@ -79,7 +79,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
   <div id="acts"></div>
   <div id="stats"></div>
   <div id="chal"><h2>Današnji izzivi</h2><ul id="chL"></ul></div>
-  <div id="row"><button class="b" id="snd" type="button">Zvok: vklop</button><button class="b" id="mus" type="button">Pesem: izklop</button><button class="b" data-v="bas" type="button">Glas: Basiacco</button><button class="b" data-v="fab" type="button">Glas: Fabricio</button><button class="b" data-v="mama" type="button">Glas: mama</button><button class="b" id="reset" type="button">Nov Basiacco</button><button class="b" id="inst" type="button" hidden>Namesti aplikacijo</button></div>
+  <div id="row"><button class="b" id="snd" type="button">Zvok: vklop</button><button class="b" id="mus" type="button">Videospot: izklop</button><button class="b" data-v="bas" type="button">Glas: Basiacco</button><button class="b" data-v="fab" type="button">Glas: Fabricio</button><button class="b" data-v="mama" type="button">Glas: mama</button><button class="b" id="reset" type="button">Nov Basiacco</button><button class="b" id="inst" type="button" hidden>Namesti aplikacijo</button></div>
   <p id="note">Basiacco živi v realnem času, tudi ko je stran zaprta. Napredek se shrani.</p>
 </section>
 </div>
@@ -244,7 +244,7 @@ function say(text, who = 'bas', voiceOn = true) {
 }
 const CLIPS = {};
 const BURP = new Audio('rutto.mp3'); BURP.preload = 'auto';
-for (const [t, f] of [[LINES.ask, 'ask.mp3'], [LINES.mama, 'mama.mp3'], [LINES.cagar, 'cagar.mp3'], [LINES.cagar2, 'cagar2.mp3'], [LINES.mama2, 'mama2.mp3'], ['Grazie Fabricio!', 'grazie.mp3'], ['Maledetta patente!', 'patente.mp3'], ['Xe za neto, orco dio!!', 'neto.mp3'], ['Zzz... (spi)', 'smrcanje.mp3'], ['Va segar erba!', 'segar.mp3'], ['Massa straco...', 'straco.mp3'], ['Pa pa bel, me toca...', 'lavora.mp3'], ['Pa bel, son imbriago... vado dormir', 'notte.mp3'], ['Eh?! Xe za matina?', 'matina.mp3'], ['Ciao! Son el picio Basiacco!', 'ciao.mp3'], ['Ultima bira, te ga capì??', 'conto.mp3']]) { const a = new Audio(f); a.preload = 'auto'; a.volume = .9; a.addEventListener('play', () => { try { music.volume = .1; } catch (e) {} }); a.addEventListener('ended', () => { try { music.volume = .35; } catch (e) {} }); CLIPS[t] = a; }
+for (const [t, f] of [[LINES.ask, 'ask.mp3'], [LINES.mama, 'mama.mp3'], [LINES.cagar, 'cagar.mp3'], [LINES.cagar2, 'cagar2.mp3'], [LINES.mama2, 'mama2.mp3'], ['Grazie Fabricio!', 'grazie.mp3'], ['Maledetta patente!', 'patente.mp3'], ['Xe za neto, orco dio!!', 'neto.mp3'], ['Zzz... (spi)', 'smrcanje.mp3'], ['Va segar erba!', 'segar.mp3'], ['Basiaccò!!! Disbrata quelle fiasche, too maare grega', 'fiasche.mp3'], ['Massa straco...', 'straco.mp3'], ['Pa pa bel, me toca...', 'lavora.mp3'], ['Pa bel, son imbriago... vado dormir', 'notte.mp3'], ['Eh?! Xe za matina?', 'matina.mp3'], ['Ciao! Son el picio Basiacco!', 'ciao.mp3'], ['Ultima bira, te ga capì??', 'conto.mp3']]) { const a = new Audio(f); a.preload = 'auto'; a.volume = .9; a.addEventListener('play', () => { try { music.volume = .1; } catch (e) {} }); a.addEventListener('ended', () => { try { music.volume = .35; } catch (e) {} }); CLIPS[t] = a; }
 // after "Grazie Fabricio!" he burps
 CLIPS['Grazie Fabricio!']?.addEventListener('ended', () => { if (!soundOn) return; setTimeout(() => { try { BURP.currentTime = 0; BURP.play().catch(() => {}); } catch (e) {} say('Buuurp!', 'bas', false); }, 150); });
 
@@ -288,7 +288,8 @@ function act(k) {
   if (k === 'clean') { if (!st.bottles) { say('Xe za neto, orco dio!!', 'bas'); return; } st.bottles = 0; st.dayStats.cleaned++; beep(900, .05); beep(700, .05, .07); say('Xe za neto, orco dio!!', 'bas'); }
   done();
 }
-function drinkUp() { st.thirst = Math.max(0, st.thirst - 45); st.belly = Math.min(60, st.belly + 6); st.bottles = Math.min(8, st.bottles + 1); st.fab = Math.min(100, st.fab + 3); st.worry += 6; startAct('drink', 2.4); beep(520, .1); beep(780, .12, .1); }
+function drinkUp() {
+  if (st.bottles === 2) setTimeout(() => { preview = { type: 'cagar', until: nowMs() + 4500 }; say('Basiaccò!!! Disbrata quelle fiasche, too maare grega', 'fab'); }, 3200); st.thirst = Math.max(0, st.thirst - 45); st.belly = Math.min(60, st.belly + 6); st.bottles = Math.min(8, st.bottles + 1); st.fab = Math.min(100, st.fab + 3); st.worry += 6; startAct('drink', 2.4); beep(520, .1); beep(780, .12, .1); }
 function done() { for (const k of ['thirst', 'energy', 'worry', 'fab']) st[k] = clamp(st[k], 0, 100); check(); save(); ui(); }
 function check() {
   for (const [id, , ok] of todays()) if (!st.doneToday.includes(id) && ok(st.dayStats)) { st.doneToday.push(id); st.trophies++; st.coins += 5; setTimeout(() => { say('Izziv opravljen! +5 šoldi', 'bas', false); beep(880, .1); beep(1100, .1, .12); beep(1320, .2, .24); }, 600); }
@@ -338,6 +339,7 @@ function auto() {
 
 // ---------------- render LCD
 function draw() {
+  if (!(preview && nowMs() < preview.until) && !(st.act && st.act.type !== 'ask') && !(wxShow && nowMs() < wxShow.until) && drawVideo()) return;
   const t = performance.now() / 1000, f2 = Math.floor(t * 2) % 2, inv = st.sleep && !(preview && nowMs() < preview.until);
   L.fillStyle = inv ? '#24301c' : '#b7c49a'; L.fillRect(0, 0, 192, 144);
   // faint LCD grid
@@ -417,8 +419,20 @@ $('acts').addEventListener('click', e => { const b = e.target.closest('button');
 $('bA').onclick = () => { ac(); sel = (sel + 1) % ACTS.length; beep(1000, .03); say(ACTS[sel][1], 'bas', false); ui(); };
 $('bB').onclick = () => { act(ACTS[sel][0]); };
 $('bC').onclick = () => { ac(); beep(600, .04); $('say').style.visibility = 'hidden'; };
-const music = new Audio('music.mp3'); music.loop = true; music.volume = .35; let musicOn = false;
-$('mus').onclick = () => { musicOn = !musicOn; if (musicOn) music.play().catch(() => { musicOn = false; $('mus').textContent = 'Pesem: izklop'; }); else music.pause(); $('mus').textContent = musicOn ? 'Pesem: vklop' : 'Pesem: izklop'; };
+const music = document.createElement('video'); music.src = 'video.mp4'; music.loop = true; music.playsInline = true; music.setAttribute('playsinline', ''); music.preload = 'none'; music.volume = .35; let musicOn = false;
+const VID = document.createElement('canvas'); VID.width = 96; VID.height = 54; const VX = VID.getContext('2d', { willReadFrequently: true });
+const LCDPAL = [[36, 48, 28], [95, 110, 72], [142, 154, 118], [183, 196, 154]];
+function drawVideo() {
+  if (!musicOn || music.readyState < 2) return false;
+  VX.drawImage(music, 0, 0, 96, 54);
+  const img = VX.getImageData(0, 0, 96, 54), d = img.data;
+  for (let i = 0; i < d.length; i += 4) { const y = (d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11) / 255, p = LCDPAL[Math.min(3, Math.floor(y * 4.2))]; d[i] = p[0]; d[i + 1] = p[1]; d[i + 2] = p[2]; }
+  VX.putImageData(img, 0, 0);
+  L.fillStyle = '#24301c'; L.fillRect(0, 0, 192, 144);
+  L.imageSmoothingEnabled = false; L.drawImage(VID, 0, 18, 192, 108);
+  return true;
+}
+$('mus').onclick = () => { ac(); musicOn = !musicOn; if (musicOn) { music.play().catch(() => { musicOn = false; $('mus').textContent = 'Videospot: izklop'; }); } else music.pause(); $('mus').textContent = musicOn ? 'Videospot: vklop' : 'Videospot: izklop'; };
 $('snd').onclick = () => { soundOn = !soundOn; $('snd').textContent = soundOn ? 'Zvok: vklop' : 'Zvok: izklop'; ac(); };
 let preview = null;
 $('row').addEventListener('click', e => {
