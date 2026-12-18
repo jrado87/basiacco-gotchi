@@ -294,7 +294,7 @@ function act(k) {
   if (k === 'weather') { forecast(); return; }
   if (k === 'sleep' && st.sleep && st.drunkSleep && st.thirst < 12.5) { say('Zzz... (spi)', 'bas'); setTimeout(() => say('Preveč je pijan. Zbudi ga, ko bo spet žejen.', 'bas', false), 2500); return; }
   if (k === 'sleep' && st.sleep) st.drunkSleep = false;
-  if (k === 'sleep') { st.sleep = !st.sleep; st.act = null; if (st.sleep) { const h = hour(); if (h >= 18 && h < 24) st.dayStats.homeEarly = true; say('Pa bel, son imbriago... vado dormir', 'bas'); } else st.nextAsk = Math.max(st.nextAsk || 0, nowMs() + 12000); say('Chi xe?? Chi rompi le bale sta ora??', 'bas'); return done(); }
+  if (k === 'sleep') { st.sleep = !st.sleep; st.act = null; if (st.sleep) { const h = hour(); if (h >= 18 && h < 24) st.dayStats.homeEarly = true; say('Pa bel, son imbriago... vado dormir', 'bas'); } else { st.nextAsk = Math.max(st.nextAsk || 0, nowMs() + 12000); say('Chi xe?? Chi rompi le bale sta ora??', 'bas'); } return done(); }
   if (st.sleep) { say('Zzz... (spi)', 'bas'); return; }
   if (busy()) { say('Zaseden je!', 'bas', false); return; }
   if (k === 'beer') {
