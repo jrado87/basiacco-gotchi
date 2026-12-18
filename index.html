@@ -73,6 +73,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .done{text-decoration:line-through;opacity:.6}
 #row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 #row .b{text-align:center}
+#iosHelp{background:#fffbe8;color:var(--ink);border:3px solid var(--ink);border-radius:12px;padding:10px 12px;margin-top:12px;box-shadow:4px 4px 0 var(--ink)}
+#iosHelp ol{margin:6px 0;padding-left:20px}#iosHelp li{margin:4px 0}
 #note{font-size:13px;opacity:.75;margin:10px 0 0}
 </style>
 <section id="side">
@@ -82,7 +84,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
   <div id="acts"></div>
   <div id="stats"></div>
   <div id="chal"><h2>Današnji izzivi</h2><ul id="chL"></ul></div>
-  <div id="row"><button class="b" id="snd" type="button">Zvok: vklop</button><button class="b" id="mus" type="button">Videospot: izklop</button><button class="b" data-v="bas" type="button">Glas: Basiacco</button><button class="b" data-v="fab" type="button">Glas: Fabricio</button><button class="b" data-v="mama" type="button">Glas: mama</button><button class="b" id="reset" type="button">Nov Basiacco</button><button class="b" id="inst" type="button" hidden>Namesti aplikacijo</button></div>
+  <div id="row"><button class="b" id="snd" type="button">Zvok: vklop</button><button class="b" id="mus" type="button">Videospot: izklop</button><button class="b" data-v="bas" type="button">Glas: Basiacco</button><button class="b" data-v="fab" type="button">Glas: Fabricio</button><button class="b" data-v="mama" type="button">Glas: mama</button><button class="b" id="reset" type="button">Nov Basiacco</button><button class="b" id="inst" type="button" hidden>Namesti aplikacijo</button><button class="b" id="iosBtn" type="button" hidden>Namesti na iPhone</button></div>
+  <div id="iosHelp" hidden><b>Namestitev na iPhone:</b><ol><li>Stran mora biti odprta v <b>Safariju</b>. Če si jo odprl iz WhatsAppa ali Messengerja, pritisni ⋯ in izberi „Odpri v Safariju“.</li><li>Spodaj pritisni gumb <b>Deli</b> (kvadratek s puščico gor).</li><li>Podrsaj dol in izberi <b>Dodaj na začetni zaslon</b>, nato <b>Dodaj</b>.</li><li>Basiaccotchi odpiraj z ikone na začetnem zaslonu.</li></ol>Če ne slišiš zvoka, preveri, da stikalo za tišino ob strani iPhona ni vklopljeno.</div>
   <p id="note">Basiacco živi v realnem času, tudi ko je stran zaprta. Napredek se shrani.</p>
 </section>
 </div>
@@ -571,6 +574,10 @@ let instEv = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); instEv = e; $('inst').hidden = false; });
 $('inst').onclick = async () => { if (!instEv) return; instEv.prompt(); try { await instEv.userChoice; } catch (e) {} instEv = null; $('inst').hidden = true; };
 addEventListener('appinstalled', () => { $('inst').hidden = true; });
+// iPhone/iPad: no install prompt, show how to add it to the home screen
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+if (isIOS && !standalone) { $('iosBtn').hidden = false; $('iosBtn').onclick = () => { const h = $('iosHelp'); h.hidden = !h.hidden; if (!h.hidden) h.scrollIntoView({ behavior: 'smooth', block: 'center' }); }; }
 }
 </script>
 </body>
