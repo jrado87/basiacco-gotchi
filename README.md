@@ -12,7 +12,11 @@ V repozitoriju odpri **Settings → Pages**, pod *Source* izberi vejo `main` in 
 
 ## Pijan
 
-Če dobi 3 pijače v 15 minutah, se napije: žeja pade na nič, opoteka se, z zapletenim jezikom reče „Orco dindio… non rivo nianca star in pie…“, pade in zaspi. Zbudiš ga lahko šele, ko je spet vsaj malo žejen.
+Če dobi 5 pijač v 20 minutah, se napije: žeja pade na nič, opoteka se, z zapletenim jezikom reče „Orco dindio… non rivo nianca star in pie…“, pade in zaspi. Zbudiš ga lahko šele, ko je spet vsaj malo žejen.
+
+## Čiki
+
+Basiacco vsakih nekaj minut sam pokadi čik (vidi se dim). Ko mu jih zmanjka, prosi „Da dame una čika daj“ in Fabricio mu prinese novo škatlico (5 čikov).
 
 ## Vreme
 

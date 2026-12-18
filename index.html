@@ -264,8 +264,9 @@ const BURP = new Audio('rutto.mp3'); BURP.preload = 'auto';
 // after mama's "Stellina mia bela..." he answers back
 function mamaReply() { say('Son drio la casa, sta zita!', 'bas'); }
 const MOWER = new Audio('kosilnica.mp3'); MOWER.preload = 'auto'; MOWER.volume = .7;
+const PEE = new Audio('curek.mp3'); PEE.preload = 'auto'; PEE.volume = .8;
 const TRACTOR = new Audio('traktor.mp3'); TRACTOR.preload = 'auto'; TRACTOR.volume = .8;
-for (const [t, f] of [[LINES.ask, 'ask.mp3'], [LINES.mama, 'mama.mp3'], [LINES.cagar, 'cagar.mp3'], [LINES.cagar2, 'cagar2.mp3'], [LINES.mama2, 'mama2.mp3'], ['Grazie Fabricio!', 'grazie.mp3'], ['Maledetta patente!', 'patente.mp3'], ['Xe za neto, orco dio!!', 'neto.mp3'], ['Zzz... (spi)', 'smrcanje.mp3'], ['Eco te posi somenar motovilc', 'motovilc.mp3'], ['Son drio la casa, sta zita!', 'zita.mp3'], ['Da dame una čika daj', 'cika.mp3'], ['Orco dindio... non rivo nianca star in pie...', 'imbriago.mp3'], ['Pa bel, dame subito una bira che sto per crepar de sede!', 'crepar.mp3'], ['Va segar erba!', 'segar.mp3'], ['Basiaccò!!! Disbrata quelle fiasche, too maare grega', 'fiasche.mp3'], ['Basiacco... massa straco...', 'straco.mp3'], ['Pa pa bel, me toca...', 'lavora.mp3'], ['Pa bel, son imbriago... vado dormir', 'notte.mp3'], ['Chi xe?? Chi rompi le bale sta ora??', 'matina.mp3'], ['Ciao! Son el picio Basiacco!', 'ciao.mp3'], ['Ultima bira, te ga capì??', 'conto.mp3']]) { const a = new Audio(f); a.preload = 'auto'; a.volume = .9; a.addEventListener('play', () => { try { music.volume = .1; } catch (e) {} }); a.addEventListener('ended', () => { try { music.volume = .35; } catch (e) {} }); CLIPS[t] = a; }
+for (const [t, f] of [[LINES.ask, 'ask.mp3'], [LINES.mama, 'mama.mp3'], [LINES.cagar, 'cagar.mp3'], [LINES.cagar2, 'cagar2.mp3'], [LINES.mama2, 'mama2.mp3'], ['Grazie Fabricio!', 'grazie.mp3'], ['Maledetta patente!', 'patente.mp3'], ['Xe za neto, orco dio!!', 'neto.mp3'], ['Zzz... (spi)', 'smrcanje.mp3'], ['Mejo una bela pisada ke una bruta guada', 'pisada.mp3'], ['Eco te posi somenar motovilc', 'motovilc.mp3'], ['Son drio la casa, sta zita!', 'zita.mp3'], ['Da dame una čika daj', 'cika.mp3'], ['Orco dindio... non rivo nianca star in pie...', 'imbriago.mp3'], ['Pa bel, dame subito una bira che sto per crepar de sede!', 'crepar.mp3'], ['Va segar erba!', 'segar.mp3'], ['Basiaccò!!! Disbrata quelle fiasche, too maare grega', 'fiasche.mp3'], ['Basiacco... massa straco...', 'straco.mp3'], ['Pa pa bel, me toca...', 'lavora.mp3'], ['Pa bel, son imbriago... vado dormir', 'notte.mp3'], ['Chi xe?? Chi rompi le bale sta ora??', 'matina.mp3'], ['Ciao! Son el picio Basiacco!', 'ciao.mp3'], ['Ultima bira, te ga capì??', 'conto.mp3']]) { const a = new Audio(f); a.preload = 'auto'; a.volume = .9; a.addEventListener('play', () => { try { music.volume = .1; } catch (e) {} }); a.addEventListener('ended', () => { try { music.volume = .35; } catch (e) {} }); CLIPS[t] = a; }
 // after "Grazie Fabricio!" he burps
 CLIPS['Grazie Fabricio!']?.addEventListener('ended', () => { if (!soundOn) return; setTimeout(() => { try { BURP.currentTime = 0; BURP.play().catch(() => {}); } catch (e) {} say('Buuurp!', 'bas', false); }, 150); });
 
@@ -276,6 +277,7 @@ function endAct() {
   if (!a) return;
   if (a.type === 'work') { const c = 3; st.coins += c; st.dayStats.earned += c; say('Fini! +' + c + ' šoldi', 'bas', false); beep(1200, .08); beep(1500, .1, .1); }
   if (a.type === 'drunk') { st.sleep = true; st.drunkSleep = true; setTimeout(() => say('Zzz... (spi)', 'bas'), 200); }
+  if (a.type === 'pee') { st.bladder = 0; say('Aaah...', 'bas', false); }
   if (a.type === 'till') { st.fab = Math.min(100, st.fab + 10); say('Eco te posi somenar motovilc', 'bas'); setTimeout(() => { st.wine = (st.wine || 0) + 5; preview = { type: 'tanica', until: nowMs() + 4000 }; say('Tò, una tanica de vin da 5 litri!', 'fab', false); beep(660, .1); beep(880, .12, .12); beep(1100, .2, .26); save(); ui(); }, 2600); }
   if (a.type === 'mow') { drinkUp(); setTimeout(() => say('Grazie Fabricio!', 'bas'), 300); }
   if (a.type === 'mama' && a.home) { st.sleep = true; }
@@ -303,9 +305,10 @@ function act(k) {
   if (k === 'sleep') { st.sleep = !st.sleep; st.act = null; if (st.sleep) { const h = hour(); if (h >= 18 && h < 24) st.dayStats.homeEarly = true; say('Pa bel, son imbriago... vado dormir', 'bas'); } else { st.nextAsk = Math.max(st.nextAsk || 0, nowMs() + 12000); say('Chi xe?? Chi rompi le bale sta ora??', 'bas'); } return done(); }
   if (st.sleep) { say('Zzz... (spi)', 'bas'); return; }
   if (busy()) { say('Zaseden je!', 'bas', false); return; }
+  if ((k === 'beer' || k === 'wine') && (st.bladder || 0) >= 100) { startPee(); return; }
   if (k === 'wine') {
     if ((st.wine || 0) < 0.5) { say('Tanica xe vuota...', 'bas', false); return; }
-    st.wine = Math.round((st.wine - 0.5) * 10) / 10; drinkUp(); say('Un bicer de vin dela tanica!', 'bas', false);
+    st.wine = Math.round((st.wine - 0.5) * 10) / 10; drinkUp(25); say('Un bicer de vin dela tanica!', 'bas', false);
   }
   if (k === 'beer') {
     if (nowMs() < st.closedUntil) { say('Fabricio ga ne pusti v bar!', 'bas', false); return; }
@@ -321,10 +324,11 @@ function act(k) {
   if (k === 'clean') { if (!st.bottles) { say('Xe za neto, orco dio!!', 'bas'); return; } st.bottles = 0; st.dayStats.cleaned++; beep(900, .05); beep(700, .05, .07); say('Xe za neto, orco dio!!', 'bas'); }
   done();
 }
-function drinkUp() {
+function drinkUp(amount = 34) {
   st.lastDrink = nowMs();
-  st.streak = (st.streak || []).filter(x => nowMs() - x < 15 * 60000); st.streak.push(nowMs());
-  if (st.streak.length >= 3) { st.streak = []; const late = st.bottles === 2 ? 8000 : 3300; setTimeout(() => getDrunk(), late); }
+  st.bladder = Math.min(100, (st.bladder || 0) + amount);
+  st.streak = (st.streak || []).filter(x => nowMs() - x < 20 * 60000); st.streak.push(nowMs());
+  if (st.streak.length >= 5) { st.streak = []; const late = st.bottles === 2 ? 8000 : 3300; setTimeout(() => getDrunk(), late); }
   if (st.bottles === 2) setTimeout(() => { preview = { type: 'cagar', until: nowMs() + 4500 }; say('Basiaccò!!! Disbrata quelle fiasche, too maare grega', 'fab'); }, 3200); st.thirst = Math.max(0, st.thirst - 45); st.belly = Math.min(60, st.belly + 6); st.bottles = Math.min(8, st.bottles + 1); st.fab = Math.min(100, st.fab + 3); st.worry += 6; startAct('drink', 2.4); beep(520, .1); beep(780, .12, .1); }
 function done() { for (const k of ['thirst', 'energy', 'worry', 'fab']) st[k] = clamp(st[k], 0, 100); check(); save(); ui(); }
 function check() {
@@ -367,6 +371,10 @@ async function forecast() {
 }
 
 // automatic events
+function startPee() {
+  startAct('pee', 8); say('Mejo una bela pisada ke una bruta guada', 'bas');
+  setTimeout(() => { if (soundOn) { try { PEE.currentTime = 0; PEE.play().catch(() => {}); } catch (e) {} } }, 2400);
+}
 function getDrunk() {
   if (st.dead) return;
   st.thirst = 0; st.act = null; preview = null;
@@ -385,6 +393,7 @@ function auto() {
   checkDeath(); if (st.dead) return;
   if (dryDays() >= WARN_D && nowMs() >= (st.nextBeg || 0) && !busy()) { st.nextBeg = nowMs() + 25000; startAct('ask', 4); say('Pa bel, dame subito una bira che sto per crepar de sede!', 'bas'); return; }
   if (st.sleep || busy()) return;
+  if ((st.bladder || 0) >= 100 && nowMs() - lastSay > 4000) { startPee(); return; }
   if (nowMs() >= (st.nextSmoke || 0)) {
     if (st.cigs > 0) { st.cigs--; st.smokeUntil = nowMs() + 12000; st.nextSmoke = nowMs() + rnd(120000, 240000); save(); ui(); }
     else {
@@ -498,6 +507,20 @@ function draw() {
       spr('beer', 30 + sx, 18 + Math.round(Math.sin(t * 3) * 2));
       if (Math.floor(t * 1.2) % 2) { L.fillStyle = '#24301c'; L.fillRect((32 + sx) * PX, 6 * PX, PX * 2, PX * 2); L.fillRect((35 + sx) * PX, 3 * PX, PX, PX); }
     } else { spr('basLie', 12, 18); spr('beer', 34, 28); }
+    return;
+  }
+  if (a === 'pee') {
+    const el = (nowMs() - st.act.at) / 1000, D = '#24301c', M = '#5f6e48';
+    // tall cypress
+    for (let y = 3; y < 34; y++) { const h = (y - 3) / 31, w = Math.max(1, Math.round(Math.sin(Math.min(1, h * 1.25) * Math.PI * .5) * 4 + (h > .85 ? -1 : 0))); rect(36 - w, y, w * 2 + 1, 1, y % 4 === 0 ? M : D); }
+    rect(35, 34, 3, 2, D);
+    L.fillStyle = D; L.fillRect(0, 35 * PX, 192, PX);
+    const sh = el > 2.4 && el < 7.6 ? Math.floor(t * 6) % 2 : 0;
+    spr(el > 7.4 ? 'bas' : 'basBlink', 14, 15 + sh * 0);
+    if (el > 2.4 && el < 7.6) {
+      for (let i = 0; i < 9; i++) { const k = i / 8, x = Math.round(26 + k * 7), y = Math.round(29 - Math.sin(k * Math.PI) * 3 + k * 4); if ((i + Math.floor(t * 12)) % 3) px(x, y, M); }
+      const pw = Math.min(6, Math.floor((el - 2.4) * 1.4)); rect(33 - pw, 34, pw * 2, 1, M);
+    }
     return;
   }
   if (a === 'tanica') {
