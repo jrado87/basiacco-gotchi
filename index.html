@@ -264,6 +264,7 @@ const BURP = new Audio('rutto.mp3'); BURP.preload = 'auto';
 // after mama's "Stellina mia bela..." he answers back
 function mamaReply() { say('Son drio la casa, sta zita!', 'bas'); }
 const MOWER = new Audio('kosilnica.mp3'); MOWER.preload = 'auto'; MOWER.volume = .7;
+const TRACTOR = new Audio('traktor.mp3'); TRACTOR.preload = 'auto'; TRACTOR.volume = .8;
 for (const [t, f] of [[LINES.ask, 'ask.mp3'], [LINES.mama, 'mama.mp3'], [LINES.cagar, 'cagar.mp3'], [LINES.cagar2, 'cagar2.mp3'], [LINES.mama2, 'mama2.mp3'], ['Grazie Fabricio!', 'grazie.mp3'], ['Maledetta patente!', 'patente.mp3'], ['Xe za neto, orco dio!!', 'neto.mp3'], ['Zzz... (spi)', 'smrcanje.mp3'], ['Eco te posi somenar motovilc', 'motovilc.mp3'], ['Son drio la casa, sta zita!', 'zita.mp3'], ['Da dame una čika daj', 'cika.mp3'], ['Orco dindio... non rivo nianca star in pie...', 'imbriago.mp3'], ['Pa bel, dame subito una bira che sto per crepar de sede!', 'crepar.mp3'], ['Va segar erba!', 'segar.mp3'], ['Basiaccò!!! Disbrata quelle fiasche, too maare grega', 'fiasche.mp3'], ['Basiacco... massa straco...', 'straco.mp3'], ['Pa pa bel, me toca...', 'lavora.mp3'], ['Pa bel, son imbriago... vado dormir', 'notte.mp3'], ['Chi xe?? Chi rompi le bale sta ora??', 'matina.mp3'], ['Ciao! Son el picio Basiacco!', 'ciao.mp3'], ['Ultima bira, te ga capì??', 'conto.mp3']]) { const a = new Audio(f); a.preload = 'auto'; a.volume = .9; a.addEventListener('play', () => { try { music.volume = .1; } catch (e) {} }); a.addEventListener('ended', () => { try { music.volume = .35; } catch (e) {} }); CLIPS[t] = a; }
 // after "Grazie Fabricio!" he burps
 CLIPS['Grazie Fabricio!']?.addEventListener('ended', () => { if (!soundOn) return; setTimeout(() => { try { BURP.currentTime = 0; BURP.play().catch(() => {}); } catch (e) {} say('Buuurp!', 'bas', false); }, 150); });
@@ -311,7 +312,7 @@ function act(k) {
   if (k === 'work') { if (st.energy < 15) { say('Basiacco... massa straco...', 'bas'); return; } st.energy -= 15; st.thirst += 20; startAct('work', 25); say('Pa pa bel, me toca...', 'bas'); }
   if (k === 'walk') { if (st.energy < 10) { say('Basiacco... massa straco...', 'bas'); return; } st.energy -= 10; st.thirst += 10; st.belly = Math.max(0, st.belly - 8); startAct('walk', 6); say('Maledetta patente!', 'bas'); }
   if (k === 'mama') { st.worry = Math.max(0, st.worry - 40); st.dayStats.calls++; startAct('mama', 7); say(LINES.mama2, 'mama'); }
-  if (k === 'till') { if (st.energy < 15) { say('Basiacco... massa straco...', 'bas'); return; } st.energy -= 15; st.thirst += 15; startAct('till', 15); say('Brrrm... frezam vrt za Fabricia', 'bas', false); setTimeout(() => { if (soundOn && st.act && st.act.type === 'till') { try { MOWER.currentTime = 0; MOWER.play().catch(() => {}); } catch (e) {} } }, 600); }
+  if (k === 'till') { if (st.energy < 15) { say('Basiacco... massa straco...', 'bas'); return; } st.energy -= 15; st.thirst += 15; startAct('till', 15); say('Brrrm... frezam vrt za Fabricia', 'bas', false); setTimeout(() => { if (soundOn && st.act && st.act.type === 'till') { try { TRACTOR.currentTime = 0; TRACTOR.play().catch(() => {}); } catch (e) {} } }, 600); }
   if (k === 'mow') { if (st.energy < 12) { say('Basiacco... massa straco...', 'bas'); return; } st.energy -= 12; st.thirst += 15; startAct('mow', 15); say('Va segar erba!', 'fab'); setTimeout(() => { if (soundOn && st.act && st.act.type === 'mow') { try { MOWER.currentTime = 0; MOWER.play().catch(() => {}); } catch (e) {} } }, 1000); }
   if (k === 'clean') { if (!st.bottles) { say('Xe za neto, orco dio!!', 'bas'); return; } st.bottles = 0; st.dayStats.cleaned++; beep(900, .05); beep(700, .05, .07); say('Xe za neto, orco dio!!', 'bas'); }
   done();
@@ -408,6 +409,40 @@ function cigSmoke(bx, by, t) {
   }
   L.globalAlpha = 1;
 }
+function px(x, y, c) { L.fillStyle = c; L.fillRect(x * PX, y * PX, PX, PX); }
+function rect(x, y, w, h, c) { L.fillStyle = c; L.fillRect(x * PX, y * PX, w * PX, h * PX); }
+function wheel(cx, cy, r, t) {
+  for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { const d = dx * dx + dy * dy; if (d <= r * r + r * .6) px(cx + dx, cy + dy, d >= (r - 1) * (r - 1) + .5 ? '#24301c' : '#5f6e48'); }
+  px(cx, cy, '#24301c');
+  const a = t * 6; px(cx + Math.round(Math.cos(a) * (r - 1.5)), cy + Math.round(Math.sin(a) * (r - 1.5)), '#24301c');
+}
+function tractor(gx, gy, t) {
+  // small two-axle tractor with equal wheels, engine in front, seat over the rear wheel, tiller behind
+  const bob = Math.floor(t * 8) % 2, D = '#24301c', M = '#5f6e48';
+  // tiller (rotavator) behind, on the left: rounded cover + spinning tines
+  rect(gx - 8, gy - 6, 7, 1, D); rect(gx - 9, gy - 5, 9, 3, D); rect(gx - 8, gy - 4, 7, 1, M);
+  for (let i = 0; i < 8; i++) px(gx - 9 + i, gy - 2 + ((i + Math.floor(t * 10)) % 2), D);
+  rect(gx - 1, gy - 7 - bob, 3, 1, D);
+  if (Math.floor(t * 6) % 2) { px(gx - 11, gy - 4, D); px(gx - 12, gy - 6, D); px(gx - 10, gy - 7, D); }
+  // low frame between the wheels
+  rect(gx + 2, gy - 7 - bob, 24, 2, D); rect(gx + 3, gy - 6 - bob, 22, 1, M);
+  // rear fender + seat + backrest
+  rect(gx + 1, gy - 10 - bob, 11, 2, D); rect(gx + 2, gy - 9 - bob, 9, 1, M);
+  // Basiacco sitting (upper body)
+  const by = gy - 24 - bob;
+  for (let j = 0; j < 14; j++) { const row = SP.bas[j]; for (let i = 0; i < row.length; i++) { const ch = row[i]; if (ch === '#' || ch === '+') px(gx - 2 + i, by + j, C[ch]); } }
+  rect(gx + 1, gy - 17 - bob, 2, 7, D); rect(gx + 3, gy - 11 - bob, 8, 1, D);
+  // steering wheel in front of him
+  rect(gx + 15, gy - 12 - bob, 1, 5, D); rect(gx + 12, gy - 13 - bob, 6, 1, D); px(gx + 12, gy - 12 - bob, D); px(gx + 17, gy - 12 - bob, D);
+  // engine hood over the front wheel, grille and headlight
+  rect(gx + 17, gy - 12 - bob, 10, 1, D); rect(gx + 16, gy - 11 - bob, 12, 4, D); rect(gx + 17, gy - 10 - bob, 10, 2, M);
+  for (let i = 0; i < 3; i++) rect(gx + 19 + i * 2, gy - 10 - bob, 1, 2, D);
+  px(gx + 27, gy - 10 - bob, Math.floor(t * 2) % 2 ? '#e9eedc' : M);
+  // little puff from the engine
+  const k = (t * .7) % 1; L.globalAlpha = .7 * (1 - k); rect(gx + 22 + Math.round(k * 2), gy - 14 - Math.round(k * 5) - bob, 1 + Math.floor(k * 2), 1 + Math.floor(k * 2), M); L.globalAlpha = 1;
+  // two equal wheels
+  wheel(gx + 6, gy - 4, 4, t); wheel(gx + 21, gy - 4, 4, t);
+}
 function draw() {
   if (st.dead) {
     const t = performance.now() / 1000, f2 = Math.floor(t * 2) % 2;
@@ -468,15 +503,14 @@ function draw() {
     return;
   }
   if (a === 'till') {
-    const k = clamp((nowMs() - st.act.at) / (st.act.until - st.act.at), 0, 1), tx = Math.round(2 + k * 28);
+    const k = clamp((nowMs() - st.act.at) / (st.act.until - st.act.at), 0, 1), gx = Math.round(11 + k * 9), gy = 34;
+    // tilled soil behind the tractor, flat ground ahead
     L.fillStyle = '#24301c';
     for (let x = 0; x < GW; x++) {
-      if (x < tx + 16) { if ((x + Math.floor(x / 3)) % 2 === 0) L.fillRect(x * PX, 32 * PX, PX, PX); if (x % 3 === 1) L.fillRect(x * PX, 34 * PX, PX, PX); L.fillRect(x * PX, 35 * PX, PX, PX); }
-      else L.fillRect(x * PX, 33 * PX, PX, PX);
+      if (x < gx) { if ((x + Math.floor(x / 3)) % 2 === 0) L.fillRect(x * PX, 32 * PX, PX, PX); if (x % 3 === 1) L.fillRect(x * PX, 34 * PX, PX, PX); L.fillRect(x * PX, 35 * PX, PX, PX); }
+      else L.fillRect(x * PX, 35 * PX, PX, PX);
     }
-    spr(f2 ? 'bas' : 'basBlink', tx, 13);
-    spr('tiller', tx + 14, 28 + (Math.floor(t * 8) % 2));
-    if (Math.floor(t * 6) % 2) { L.fillRect((tx + 22) * PX, 30 * PX, PX, PX); L.fillRect((tx + 23) * PX, 28 * PX, PX, PX); }
+    tractor(gx, gy, t);
     return;
   }
   if (a === 'mow') {
