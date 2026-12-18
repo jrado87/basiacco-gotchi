@@ -283,7 +283,8 @@ function endAct() {
 }
 const busy = () => !!st.act && st.act.type !== 'ask';
 const ACTS = [
-  ['beer', 'Daj mu biro', () => (st.wine || 0) >= 0.5 ? 'kozarec vina iz tanike' : st.coins >= 2 ? '2 šolda' : 'na upanje pri Fabriciu'],
+  ['beer', 'Daj mu biro', () => st.coins >= 2 ? '2 šolda' : 'na upanje pri Fabriciu'],
+  ['wine', 'Kozarec vina', () => (st.wine || 0) >= 0.5 ? 'iz tanike, še ' + st.wine.toFixed(1).replace('.', ',') + ' l' : 'tanica je prazna (frezaj vrt)'],
   ['work', 'V službo', () => '+3 šoldi, utrudi ga'],
   ['walk', 'Sprehod po Formavivi', () => 'manjši trebuh'],
   ['mama', 'Pokliči mamo', () => 'mama manj skrbi'],
@@ -302,9 +303,12 @@ function act(k) {
   if (k === 'sleep') { st.sleep = !st.sleep; st.act = null; if (st.sleep) { const h = hour(); if (h >= 18 && h < 24) st.dayStats.homeEarly = true; say('Pa bel, son imbriago... vado dormir', 'bas'); } else { st.nextAsk = Math.max(st.nextAsk || 0, nowMs() + 12000); say('Chi xe?? Chi rompi le bale sta ora??', 'bas'); } return done(); }
   if (st.sleep) { say('Zzz... (spi)', 'bas'); return; }
   if (busy()) { say('Zaseden je!', 'bas', false); return; }
+  if (k === 'wine') {
+    if ((st.wine || 0) < 0.5) { say('Tanica xe vuota...', 'bas', false); return; }
+    st.wine = Math.round((st.wine - 0.5) * 10) / 10; drinkUp(); say('Un bicer de vin dela tanica!', 'bas', false);
+  }
   if (k === 'beer') {
-    if ((st.wine || 0) >= 0.5) { st.wine = Math.round((st.wine - 0.5) * 10) / 10; drinkUp(); say('Un bicer de vin dela tanica!', 'bas', false); }
-    else if (nowMs() < st.closedUntil) { say('Fabricio ga ne pusti v bar!', 'bas', false); return; }
+    if (nowMs() < st.closedUntil) { say('Fabricio ga ne pusti v bar!', 'bas', false); return; }
     else if (st.coins >= 2) { st.coins -= 2; drinkUp(); say('Grazie Fabricio!', 'bas'); }
     else if (Math.random() < st.fab / 120) { st.fab -= 15; st.dayStats.credit++; drinkUp(); say('Ultima bira, te ga capì??', 'fab'); }
     else { st.fab -= 10; st.closedUntil = nowMs() + 90000; startAct('cagar', 3.2); say(LINES.cagar2, 'fab'); }
