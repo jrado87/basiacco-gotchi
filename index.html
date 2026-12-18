@@ -180,6 +180,8 @@ const SP = {
   cyp: ['..#..', '.###.', '.###.', '#####', '#####', '.###.', '..#..'],
   moon: ['.##.', '#...', '#...', '.##.'],
   shovel: ['.#', '.#', '.#', '###', '###'],
+  tanica: ['..##..', '.####.', '######', '#++++#', '#++++#', '#++++#', '#++++#', '######'],
+  tiller: ['#......', '.#.....', '..####.', '.######', '#.#.#.#'],
   mower: ['.....#', '....#.', '####..', '#####.', '.#..#.'],
   tomb: ['...######...', '..#......#..', '.#........#.', '#..........#', '#..........#', '#....##....#', '#...####...#', '#....##....#', '#....##....#', '#..........#', '#..........#', '############'],
   halo: ['.##########.', '#..........#', '.##########.'],
@@ -262,7 +264,7 @@ const BURP = new Audio('rutto.mp3'); BURP.preload = 'auto';
 // after mama's "Stellina mia bela..." he answers back
 function mamaReply() { say('Son drio la casa, sta zita!', 'bas'); }
 const MOWER = new Audio('kosilnica.mp3'); MOWER.preload = 'auto'; MOWER.volume = .7;
-for (const [t, f] of [[LINES.ask, 'ask.mp3'], [LINES.mama, 'mama.mp3'], [LINES.cagar, 'cagar.mp3'], [LINES.cagar2, 'cagar2.mp3'], [LINES.mama2, 'mama2.mp3'], ['Grazie Fabricio!', 'grazie.mp3'], ['Maledetta patente!', 'patente.mp3'], ['Xe za neto, orco dio!!', 'neto.mp3'], ['Zzz... (spi)', 'smrcanje.mp3'], ['Son drio la casa, sta zita!', 'zita.mp3'], ['Da dame una čika daj', 'cika.mp3'], ['Orco dindio... non rivo nianca star in pie...', 'imbriago.mp3'], ['Pa bel, dame subito una bira che sto per crepar de sede!', 'crepar.mp3'], ['Va segar erba!', 'segar.mp3'], ['Basiaccò!!! Disbrata quelle fiasche, too maare grega', 'fiasche.mp3'], ['Basiacco... massa straco...', 'straco.mp3'], ['Pa pa bel, me toca...', 'lavora.mp3'], ['Pa bel, son imbriago... vado dormir', 'notte.mp3'], ['Chi xe?? Chi rompi le bale sta ora??', 'matina.mp3'], ['Ciao! Son el picio Basiacco!', 'ciao.mp3'], ['Ultima bira, te ga capì??', 'conto.mp3']]) { const a = new Audio(f); a.preload = 'auto'; a.volume = .9; a.addEventListener('play', () => { try { music.volume = .1; } catch (e) {} }); a.addEventListener('ended', () => { try { music.volume = .35; } catch (e) {} }); CLIPS[t] = a; }
+for (const [t, f] of [[LINES.ask, 'ask.mp3'], [LINES.mama, 'mama.mp3'], [LINES.cagar, 'cagar.mp3'], [LINES.cagar2, 'cagar2.mp3'], [LINES.mama2, 'mama2.mp3'], ['Grazie Fabricio!', 'grazie.mp3'], ['Maledetta patente!', 'patente.mp3'], ['Xe za neto, orco dio!!', 'neto.mp3'], ['Zzz... (spi)', 'smrcanje.mp3'], ['Eco te posi somenar motovilc', 'motovilc.mp3'], ['Son drio la casa, sta zita!', 'zita.mp3'], ['Da dame una čika daj', 'cika.mp3'], ['Orco dindio... non rivo nianca star in pie...', 'imbriago.mp3'], ['Pa bel, dame subito una bira che sto per crepar de sede!', 'crepar.mp3'], ['Va segar erba!', 'segar.mp3'], ['Basiaccò!!! Disbrata quelle fiasche, too maare grega', 'fiasche.mp3'], ['Basiacco... massa straco...', 'straco.mp3'], ['Pa pa bel, me toca...', 'lavora.mp3'], ['Pa bel, son imbriago... vado dormir', 'notte.mp3'], ['Chi xe?? Chi rompi le bale sta ora??', 'matina.mp3'], ['Ciao! Son el picio Basiacco!', 'ciao.mp3'], ['Ultima bira, te ga capì??', 'conto.mp3']]) { const a = new Audio(f); a.preload = 'auto'; a.volume = .9; a.addEventListener('play', () => { try { music.volume = .1; } catch (e) {} }); a.addEventListener('ended', () => { try { music.volume = .35; } catch (e) {} }); CLIPS[t] = a; }
 // after "Grazie Fabricio!" he burps
 CLIPS['Grazie Fabricio!']?.addEventListener('ended', () => { if (!soundOn) return; setTimeout(() => { try { BURP.currentTime = 0; BURP.play().catch(() => {}); } catch (e) {} say('Buuurp!', 'bas', false); }, 150); });
 
@@ -273,18 +275,20 @@ function endAct() {
   if (!a) return;
   if (a.type === 'work') { const c = 3; st.coins += c; st.dayStats.earned += c; say('Fini! +' + c + ' šoldi', 'bas', false); beep(1200, .08); beep(1500, .1, .1); }
   if (a.type === 'drunk') { st.sleep = true; st.drunkSleep = true; setTimeout(() => say('Zzz... (spi)', 'bas'), 200); }
+  if (a.type === 'till') { st.fab = Math.min(100, st.fab + 10); say('Eco te posi somenar motovilc', 'bas'); setTimeout(() => { st.wine = (st.wine || 0) + 5; preview = { type: 'tanica', until: nowMs() + 4000 }; say('Tò, una tanica de vin da 5 litri!', 'fab', false); beep(660, .1); beep(880, .12, .12); beep(1100, .2, .26); save(); ui(); }, 2600); }
   if (a.type === 'mow') { drinkUp(); setTimeout(() => say('Grazie Fabricio!', 'bas'), 300); }
   if (a.type === 'mama' && a.home) { st.sleep = true; }
   check(); save(); ui();
 }
 const busy = () => !!st.act && st.act.type !== 'ask';
 const ACTS = [
-  ['beer', 'Daj mu biro', () => st.coins >= 2 ? '2 šolda' : 'na upanje pri Fabriciu'],
+  ['beer', 'Daj mu biro', () => (st.wine || 0) >= 0.5 ? 'kozarec vina iz tanike' : st.coins >= 2 ? '2 šolda' : 'na upanje pri Fabriciu'],
   ['work', 'V službo', () => '+3 šoldi, utrudi ga'],
   ['walk', 'Sprehod po Formavivi', () => 'manjši trebuh'],
   ['mama', 'Pokliči mamo', () => 'mama manj skrbi'],
   ['sleep', 'Spat domov', () => st.sleep ? (st.drunkSleep && st.thirst < 12.5 ? 'pijan spi, ne da se ga zbudit' : 'zbudi ga') : 'nabere energijo'],
   ['clean', 'Pospravi steklenice', () => st.bottles + ' na tleh'],
+  ['till', 'Frezat vrt', () => 'da Fabricio posadi solato'],
   ['mow', 'Va segar erba', () => 'pokosi travo, zasluži biro'],
   ['weather', 'Vreme v Piranu', () => 'napoved za 2 dni'],
 ];
@@ -298,14 +302,16 @@ function act(k) {
   if (st.sleep) { say('Zzz... (spi)', 'bas'); return; }
   if (busy()) { say('Zaseden je!', 'bas', false); return; }
   if (k === 'beer') {
-    if (nowMs() < st.closedUntil) { say('Fabricio ga ne pusti v bar!', 'bas', false); return; }
-    if (st.coins >= 2) { st.coins -= 2; drinkUp(); say('Grazie Fabricio!', 'bas'); }
+    if ((st.wine || 0) >= 0.5) { st.wine = Math.round((st.wine - 0.5) * 10) / 10; drinkUp(); say('Un bicer de vin dela tanica!', 'bas', false); }
+    else if (nowMs() < st.closedUntil) { say('Fabricio ga ne pusti v bar!', 'bas', false); return; }
+    else if (st.coins >= 2) { st.coins -= 2; drinkUp(); say('Grazie Fabricio!', 'bas'); }
     else if (Math.random() < st.fab / 120) { st.fab -= 15; st.dayStats.credit++; drinkUp(); say('Ultima bira, te ga capì??', 'fab'); }
     else { st.fab -= 10; st.closedUntil = nowMs() + 90000; startAct('cagar', 3.2); say(LINES.cagar2, 'fab'); }
   }
   if (k === 'work') { if (st.energy < 15) { say('Basiacco... massa straco...', 'bas'); return; } st.energy -= 15; st.thirst += 20; startAct('work', 25); say('Pa pa bel, me toca...', 'bas'); }
   if (k === 'walk') { if (st.energy < 10) { say('Basiacco... massa straco...', 'bas'); return; } st.energy -= 10; st.thirst += 10; st.belly = Math.max(0, st.belly - 8); startAct('walk', 6); say('Maledetta patente!', 'bas'); }
   if (k === 'mama') { st.worry = Math.max(0, st.worry - 40); st.dayStats.calls++; startAct('mama', 7); say(LINES.mama2, 'mama'); }
+  if (k === 'till') { if (st.energy < 15) { say('Basiacco... massa straco...', 'bas'); return; } st.energy -= 15; st.thirst += 15; startAct('till', 15); say('Brrrm... frezam vrt za Fabricia', 'bas', false); setTimeout(() => { if (soundOn && st.act && st.act.type === 'till') { try { MOWER.currentTime = 0; MOWER.play().catch(() => {}); } catch (e) {} } }, 600); }
   if (k === 'mow') { if (st.energy < 12) { say('Basiacco... massa straco...', 'bas'); return; } st.energy -= 12; st.thirst += 15; startAct('mow', 15); say('Va segar erba!', 'fab'); setTimeout(() => { if (soundOn && st.act && st.act.type === 'mow') { try { MOWER.currentTime = 0; MOWER.play().catch(() => {}); } catch (e) {} } }, 1000); }
   if (k === 'clean') { if (!st.bottles) { say('Xe za neto, orco dio!!', 'bas'); return; } st.bottles = 0; st.dayStats.cleaned++; beep(900, .05); beep(700, .05, .07); say('Xe za neto, orco dio!!', 'bas'); }
   done();
@@ -455,6 +461,24 @@ function draw() {
     } else { spr('basLie', 12, 18); spr('beer', 34, 28); }
     return;
   }
+  if (a === 'tanica') {
+    spr('bas', 3, 14); spr('fab', 30, 16 + f2);
+    spr('tanica', 21, 26 - (f2 ? 1 : 0)); ptext('5L', 21, 22);
+    if (f2) spr('heart', 21, 6);
+    return;
+  }
+  if (a === 'till') {
+    const k = clamp((nowMs() - st.act.at) / (st.act.until - st.act.at), 0, 1), tx = Math.round(2 + k * 28);
+    L.fillStyle = '#24301c';
+    for (let x = 0; x < GW; x++) {
+      if (x < tx + 16) { if ((x + Math.floor(x / 3)) % 2 === 0) L.fillRect(x * PX, 32 * PX, PX, PX); if (x % 3 === 1) L.fillRect(x * PX, 34 * PX, PX, PX); L.fillRect(x * PX, 35 * PX, PX, PX); }
+      else L.fillRect(x * PX, 33 * PX, PX, PX);
+    }
+    spr(f2 ? 'bas' : 'basBlink', tx, 13);
+    spr('tiller', tx + 14, 28 + (Math.floor(t * 8) % 2));
+    if (Math.floor(t * 6) % 2) { L.fillRect((tx + 22) * PX, 30 * PX, PX, PX); L.fillRect((tx + 23) * PX, 28 * PX, PX, PX); }
+    return;
+  }
   if (a === 'mow') {
     const k = clamp((nowMs() - st.act.at) / (st.act.until - st.act.at), 0, 1), mx = Math.round(2 + k * 30);
     L.fillStyle = '#24301c';
@@ -512,7 +536,7 @@ function ui() {
   else w.hidden = true;
   $('stats').innerHTML = [
     ['Žeja', hearts(st.thirst, true)], ['Energija', hearts(st.energy)], ['Mama skrbi', hearts(st.worry, true)], ['Fabricio ga ima rad', hearts(st.fab)],
-    ['Šoldi', `<b>${st.coins}</b>`], ['Trebuh', `<b>${(95 + st.belly / 4).toFixed(1)} kg</b>`], ['Starost', `<b>${age} ${age === 1 ? 'dan' : 'dni'}</b><small>Basiacco št. ${st.gen} · trofeje: ${st.trophies}</small>`], ['Čiki', `<b>${st.cigs}</b><small>${nowMs() < (st.smokeUntil || 0) ? 'ravno kadi' : 'v škatlici'}</small>`],
+    ['Šoldi', `<b>${st.coins}</b><small>tanica vina: ${(st.wine || 0).toFixed(1).replace('.', ',')} l</small>`], ['Trebuh', `<b>${(95 + st.belly / 4).toFixed(1)} kg</b>`], ['Starost', `<b>${age} ${age === 1 ? 'dan' : 'dni'}</b><small>Basiacco št. ${st.gen} · trofeje: ${st.trophies}</small>`], ['Čiki', `<b>${st.cigs}</b><small>${nowMs() < (st.smokeUntil || 0) ? 'ravno kadi' : 'v škatlici'}</small>`],
   ].map(([l, v]) => `<div class="st"><small>${l}</small>${v}</div>`).join('');
   $('chL').innerHTML = todays().map(([id, txt]) => `<li class="${st.doneToday.includes(id) ? 'done' : ''}">${txt}</li>`).join('');
 }
