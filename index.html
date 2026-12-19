@@ -84,7 +84,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
   <div id="acts"></div>
   <div id="stats"></div>
   <div id="chal"><h2>Današnji izzivi</h2><ul id="chL"></ul></div>
-  <div id="row"><button class="b" id="snd" type="button">Zvok: vklop</button><button class="b" id="mus" type="button">Videospot: izklop</button><button class="b" data-v="bas" type="button">Glas: Basiacco</button><button class="b" data-v="fab" type="button">Glas: Fabricio</button><button class="b" data-v="mama" type="button">Glas: mama</button><button class="b" id="reset" type="button">Nov Basiacco</button><button class="b" id="inst" type="button" hidden>Namesti aplikacijo</button><button class="b" id="iosBtn" type="button" hidden>Namesti na iPhone</button></div>
+  <div id="row"><button class="b" id="snd" type="button">Zvok: vklop</button><button class="b" id="mus" type="button">Videospot: izklop</button><button class="b" data-v="bas" type="button">Glas: Basiacco</button><button class="b" data-v="fab" type="button">Glas: Fabricio</button><button class="b" data-v="mama" type="button">Glas: mama</button><button class="b" data-v="bike" type="button">Animacija: kolo do trafike</button><button class="b" id="reset" type="button">Nov Basiacco</button><button class="b" id="inst" type="button" hidden>Namesti aplikacijo</button><button class="b" id="iosBtn" type="button" hidden>Namesti na iPhone</button></div>
   <div id="iosHelp" hidden><b>Namestitev na iPhone:</b><ol><li>Stran mora biti odprta v <b>Safariju</b>. Če si jo odprl iz WhatsAppa ali Messengerja, pritisni ⋯ in izberi „Odpri v Safariju“.</li><li>Spodaj pritisni gumb <b>Deli</b> (kvadratek s puščico gor).</li><li>Podrsaj dol in izberi <b>Dodaj na začetni zaslon</b>, nato <b>Dodaj</b>.</li><li>Basiaccotchi odpiraj z ikone na začetnem zaslonu.</li></ol>Če ne slišiš zvoka, preveri, da stikalo za tišino ob strani iPhona ni vklopljeno.</div>
   <p id="note">Basiacco živi v realnem času, tudi ko je stran zaprta. Napredek se shrani.</p>
 </section>
@@ -266,7 +266,7 @@ function mamaReply() { say('Son drio la casa, sta zita!', 'bas'); }
 const MOWER = new Audio('kosilnica.mp3'); MOWER.preload = 'auto'; MOWER.volume = .7;
 const PEE = new Audio('curek.mp3'); PEE.preload = 'auto'; PEE.volume = .8;
 const TRACTOR = new Audio('traktor.mp3'); TRACTOR.preload = 'auto'; TRACTOR.volume = .8;
-for (const [t, f] of [[LINES.ask, 'ask.mp3'], [LINES.mama, 'mama.mp3'], [LINES.cagar, 'cagar.mp3'], [LINES.cagar2, 'cagar2.mp3'], [LINES.mama2, 'mama2.mp3'], ['Grazie Fabricio!', 'grazie.mp3'], ['Maledetta patente!', 'patente.mp3'], ['Xe za neto, orco dio!!', 'neto.mp3'], ['Zzz... (spi)', 'smrcanje.mp3'], ['Mejo una bela pisada ke una bruta guada', 'pisada.mp3'], ['Eco te posi somenar motovilc', 'motovilc.mp3'], ['Son drio la casa, sta zita!', 'zita.mp3'], ['Da dame una čika daj', 'cika.mp3'], ['Orco dindio... non rivo nianca star in pie...', 'imbriago.mp3'], ['Pa bel, dame subito una bira che sto per crepar de sede!', 'crepar.mp3'], ['Va segar erba!', 'segar.mp3'], ['Basiaccò!!! Disbrata quelle fiasche, too maare grega', 'fiasche.mp3'], ['Basiacco... massa straco...', 'straco.mp3'], ['Pa pa bel, me toca...', 'lavora.mp3'], ['Pa bel, son imbriago... vado dormir', 'notte.mp3'], ['Chi xe?? Chi rompi le bale sta ora??', 'matina.mp3'], ['Ciao! Son el picio Basiacco!', 'ciao.mp3'], ['Ultima bira, te ga capì??', 'conto.mp3']]) { const a = new Audio(f); a.preload = 'auto'; a.volume = .9; a.addEventListener('play', () => { try { music.volume = .1; } catch (e) {} }); a.addEventListener('ended', () => { try { music.volume = .35; } catch (e) {} }); CLIPS[t] = a; }
+for (const [t, f] of [[LINES.ask, 'ask.mp3'], [LINES.mama, 'mama.mp3'], [LINES.cagar, 'cagar.mp3'], [LINES.cagar2, 'cagar2.mp3'], [LINES.mama2, 'mama2.mp3'], ['Grazie Fabricio!', 'grazie.mp3'], ['Maledetta patente!', 'patente.mp3'], ['Xe za neto, orco dio!!', 'neto.mp3'], ['Zzz... (spi)', 'smrcanje.mp3'], ['De dejte mi ene Boss Light, prosim', 'boss.mp3'], ['Mejo una bela pisada ke una bruta guada', 'pisada.mp3'], ['Eco te posi somenar motovilc', 'motovilc.mp3'], ['Son drio la casa, sta zita!', 'zita.mp3'], ['Da dame una čika daj', 'cika.mp3'], ['Orco dindio... non rivo nianca star in pie...', 'imbriago.mp3'], ['Pa bel, dame subito una bira che sto per crepar de sede!', 'crepar.mp3'], ['Va segar erba!', 'segar.mp3'], ['Basiaccò!!! Disbrata quelle fiasche, too maare grega', 'fiasche.mp3'], ['Basiacco... massa straco...', 'straco.mp3'], ['Pa pa bel, me toca...', 'lavora.mp3'], ['Pa bel, son imbriago... vado dormir', 'notte.mp3'], ['Chi xe?? Chi rompi le bale sta ora??', 'matina.mp3'], ['Ciao! Son el picio Basiacco!', 'ciao.mp3'], ['Ultima bira, te ga capì??', 'conto.mp3']]) { const a = new Audio(f); a.preload = 'auto'; a.volume = .9; a.addEventListener('play', () => { try { music.volume = .1; } catch (e) {} }); a.addEventListener('ended', () => { try { music.volume = .35; } catch (e) {} }); CLIPS[t] = a; }
 // after "Grazie Fabricio!" he burps
 CLIPS['Grazie Fabricio!']?.addEventListener('ended', () => { if (!soundOn) return; setTimeout(() => { try { BURP.currentTime = 0; BURP.play().catch(() => {}); } catch (e) {} say('Buuurp!', 'bas', false); }, 150); });
 
@@ -278,6 +278,7 @@ function endAct() {
   if (a.type === 'work') { const c = 3; st.coins += c; st.dayStats.earned += c; say('Fini! +' + c + ' šoldi', 'bas', false); beep(1200, .08); beep(1500, .1, .1); }
   if (a.type === 'drunk') { st.sleep = true; st.drunkSleep = true; setTimeout(() => say('Zzz... (spi)', 'bas'), 200); }
   if (a.type === 'pee') { st.bladder = 0; say('Aaah...', 'bas', false); }
+  if (a.type === 'cig') { st.cigs = 5; st.smokeUntil = nowMs() + 12000; st.nextSmoke = nowMs() + rnd(120000, 240000); }
   if (a.type === 'till') { st.fab = Math.min(100, st.fab + 10); say('Eco te posi somenar motovilc', 'bas'); setTimeout(() => { st.wine = (st.wine || 0) + 5; preview = { type: 'tanica', until: nowMs() + 4000 }; say('Tò, una tanica de vin da 5 litri!', 'fab', false); beep(660, .1); beep(880, .12, .12); beep(1100, .2, .26); save(); ui(); }, 2600); }
   if (a.type === 'mow') { drinkUp(); setTimeout(() => say('Grazie Fabricio!', 'bas'), 300); }
   if (a.type === 'mama' && a.home) { st.sleep = true; }
@@ -397,9 +398,10 @@ function auto() {
   if (nowMs() >= (st.nextSmoke || 0)) {
     if (st.cigs > 0) { st.cigs--; st.smokeUntil = nowMs() + 12000; st.nextSmoke = nowMs() + rnd(120000, 240000); save(); ui(); }
     else {
-      st.nextSmoke = nowMs() + 30000; startAct('cig', 6); say('Da dame una čika daj', 'bas');
-      setTimeout(() => { say('Tò, ciapa... e fuma fora!', 'fab', false); }, 2300);
-      setTimeout(() => { st.cigs = 5; st.smokeUntil = nowMs() + 12000; st.nextSmoke = nowMs() + rnd(120000, 240000); save(); ui(); }, 4200);
+      // out of cigarettes: no licence, so he cycles to the tobacco shop and back
+      st.nextSmoke = nowMs() + 30000; startAct('cig', 16); say('Maledetta patente!', 'bas');
+      setTimeout(() => { if (st.act && st.act.type === 'cig') say('De dejte mi ene Boss Light, prosim', 'bas'); }, 5000);
+      setTimeout(() => { if (st.act && st.act.type === 'cig') say('Izvolite, ena škatlica.', 'bas', false); }, 8300);
     }
     return;
   }
@@ -428,6 +430,25 @@ function wheel(cx, cy, r, t) {
   for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { const d = dx * dx + dy * dy; if (d <= r * r + r * .6) px(cx + dx, cy + dy, d >= (r - 1) * (r - 1) + .5 ? '#24301c' : '#5f6e48'); }
   px(cx, cy, '#24301c');
   const a = t * 6; px(cx + Math.round(Math.cos(a) * (r - 1.5)), cy + Math.round(Math.sin(a) * (r - 1.5)), '#24301c');
+}
+function bikeRide(gx, gy, t, back) {
+  // back = riding home (facing left): draw mirrored
+  L.save(); if (back) { L.setTransform(-1, 0, 0, 1, 192, 0); gx = 48 - gx - 18; }
+  const D = '#24301c', M = '#5f6e48', bob = Math.floor(t * 6) % 2;
+  const ring = (cx, cy, r) => { for (let a = 0; a < 24; a++) { const q = a / 24 * Math.PI * 2; px(cx + Math.round(Math.cos(q) * r), cy + Math.round(Math.sin(q) * r), D); } px(cx, cy, D); px(cx + Math.round(Math.cos(t * 8) * (r - 1)), cy + Math.round(Math.sin(t * 8) * (r - 1)), M); };
+  ring(gx + 3, gy - 3, 3); ring(gx + 15, gy - 3, 3);
+  // frame, seat, handlebar
+  for (let i = 0; i <= 6; i++) px(gx + 3 + i, gy - 3 - Math.round(i * .6), D);
+  for (let i = 0; i <= 6; i++) px(gx + 9 + i, gy - 7 + Math.round(i * .6), D);
+  rect(gx + 5, gy - 7, 7, 1, D); rect(gx + 13, gy - 10, 1, 4, D); rect(gx + 12, gy - 10, 3, 1, D);
+  rect(gx + 4, gy - 8, 4, 1, D);
+  // pedalling legs
+  const a = t * 7, kx = gx + 9 + Math.round(Math.cos(a) * 2), ky = gy - 3 + Math.round(Math.sin(a) * 2);
+  for (let i = 0; i <= 4; i++) px(Math.round(gx + 6 + (kx - gx - 6) * i / 4), Math.round(gy - 9 + (ky - gy + 9) * i / 4), D);
+  // Basiacco upper body on the saddle
+  const by = gy - 22 - bob;
+  for (let j = 0; j < 14; j++) { const row = SP.bas[j]; for (let i = 0; i < row.length; i++) { const ch = row[i]; if (ch === '#' || ch === '+') px(gx - 2 + i, by + j, C[ch]); } }
+  L.restore();
 }
 function tractor(gx, gy, t) {
   // small two-axle tractor with equal wheels, engine in front, seat over the rear wheel, tiller behind
@@ -560,10 +581,23 @@ function draw() {
   }
   if (a === 'fabcalm') { spr('bas', 3, 14); spr('fab', 28, 16 + f2); spr('zz', 42, 6 - f2); return; }
   if (a === 'cig') {
-    const k = clamp((nowMs() - st.act.at) / (st.act.until - st.act.at), 0, 1);
-    spr('bas', 3, 14); spr('fab', 28, 16 + f2);
-    if (k > .35 && k < .7) { const cx = Math.round(27 - 11 * (k - .35) / .35); L.fillStyle = '#5f6e48'; L.fillRect(cx * PX, 22 * PX, PX * 3, PX); L.fillStyle = '#24301c'; L.fillRect((cx + 3) * PX, 22 * PX, PX, PX); }
-    if (k >= .7) cigSmoke(3, 14, t);
+    const t0 = preview && preview.type === 'cig' && nowMs() < preview.until ? preview.at : st.act.at;
+    const el = (nowMs() - t0) / 1000, D = '#24301c', M = '#5f6e48';
+    L.fillStyle = D; L.fillRect(0, 35 * PX, 192, PX);
+    if (el < 4.5) { bikeRide(Math.round(4 + el / 4.5 * 46), 34, t, false); return; }
+    if (el < 11) {
+      // tobacco shop: kiosk with sign and the seller in the window
+      rect(24, 10, 22, 2, D); rect(25, 12, 20, 23, D); rect(26, 13, 18, 21, '#b7c49a');
+      rect(26, 13, 18, 5, D); ptext('TOBAK', 27, 13.5, true);
+      rect(28, 19, 14, 9, D); rect(29, 20, 12, 7, M);
+      rect(33, 21, 5, 4, '#b7c49a'); px(34, 22, D); px(36, 22, D); rect(34, 24, 3, 1, D); rect(32, 25, 7, 2, D);
+      rect(28, 27, 14, 1, D);
+      spr(f2 ? 'bas' : 'basBlink', 8, 15);
+      if (el > 8.3 && el < 9.6) { const bx = Math.round(30 - (el - 8.3) / 1.3 * 9); rect(bx, 24, 3, 2, D); rect(bx + 1, 24, 1, 1, M); }
+      if (el >= 9.6) rect(22, 25, 3, 2, D);
+      return;
+    }
+    bikeRide(Math.round(46 - (el - 11) / 5 * 46), 34, t, true);
     return;
   }
   if (a === 'cagar') {
@@ -625,6 +659,14 @@ $('row').addEventListener('click', e => {
   const v = e.target.closest('[data-v]')?.dataset.v; if (!v) return; ac();
   if (v === 'bas') { say(LINES.ask, 'bas'); preview = { type: 'ask', until: nowMs() + 2600 }; }
   if (v === 'fab') { say(LINES.cagar2, 'fab'); preview = { type: 'fabcalm', until: nowMs() + 3000 }; }
+  if (v === 'bike') {
+    // just the show: nothing changes in the real Basiacco (he can keep sleeping)
+    const at = nowMs(); preview = { type: 'cig', at, until: at + 16000 };
+    const live = () => preview && preview.at === at && nowMs() < preview.until;
+    say('Maledetta patente!', 'bas');
+    setTimeout(() => { if (live()) say('De dejte mi ene Boss Light, prosim', 'bas'); }, 5000);
+    setTimeout(() => { if (live()) say('Izvolite, ena škatlica.', 'bas', false); }, 8300);
+  }
   if (v === 'mama') { say(LINES.mama2, 'mama'); preview = { type: 'mama', until: nowMs() + 6500 }; }
 });
 let armed = false;

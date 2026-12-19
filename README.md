@@ -16,7 +16,7 @@ V repozitoriju odpri **Settings → Pages**, pod *Source* izberi vejo `main` in 
 
 ## Čiki
 
-Basiacco vsakih nekaj minut sam pokadi čik (vidi se dim). Ko mu jih zmanjka, prosi „Da dame una čika daj“ in Fabricio mu prinese novo škatlico (5 čikov).
+Basiacco vsakih nekaj minut sam pokadi čik (vidi se dim). Ko mu jih zmanjka, gre s kolesom (vozniške nima več) do trafike, reče „De dejte mi ene Boss Light, prosim“ in se z novo škatlico (5 čikov) vrne.
 
 ## Vreme
 
