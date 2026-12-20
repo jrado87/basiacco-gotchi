@@ -16,7 +16,7 @@ V repozitoriju odpri **Settings → Pages**, pod *Source* izberi vejo `main` in 
 
 ## Čiki
 
-Kadar ne pije in nič ne dela, Basiacco skozi kadi; en čik mu traja 2–4 minute. Vsake toliko te kar tako vpraša „Pa pa bel, coša te combini?“. Ko mu čikov zmanjka, gre s kolesom (vozniške nima več) do trafike, reče „De dejte mi ene Boss Light, prosim“ in se z novo škatlico (5 čikov) vrne. Kadi samo na poti nazaj.
+Kadar ne pije in nič ne dela, Basiacco skozi kadi; en čik mu traja 2–4 minute. Vsake toliko te kar tako vpraša „Pa bel, coša te combini?“. Ko mu čikov zmanjka, gre s kolesom (vozniške nima več) do trafike, reče „De dejte mi ene Boss Light, prosim“ in se z novo škatlico (5 čikov) vrne. Kadi samo na poti nazaj.
 
 ## Vreme
 
@@ -54,5 +54,5 @@ in odpri `http://localhost:8000`.
 
 - `index.html` – celotna igra
 - `manifest.json`, `sw.js`, `icon-*.png` – da se igra namesti kot aplikacija in deluje brez interneta
-- `w_*.mp3` – vremenske napovedi
+- `glas_*.wav` – Basiaccov računalniški italijanski glas (tudi vreme) in rezerva za Fabricia; `ask.mp3` je pravi posnetek
 - `*.mp3` – glasovi (Basiacco, Fabricio, mama) in videospot „Basiacco – Mamaaaa“ (video.mp4)

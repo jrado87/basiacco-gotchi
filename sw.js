@@ -1,8 +1,8 @@
 // Basiacco-gotchi: always fetch the newest files from the server when online,
 // fall back to the saved copy when offline. No version bump needed for updates.
 const CACHE = 'basiacco';
-const FILES = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'smrcanje.mp3', 'segar.mp3', 'rutto.mp3', 'fiasche.mp3', 'crepar.mp3', 'imbriago.mp3', 'cika.mp3', 'kosilnica.mp3', 'zita.mp3', 'motovilc.mp3', 'traktor.mp3', 'pisada.mp3', 'curek.mp3', 'boss.mp3', 'w_d_rain.mp3', 'w_d_sun.mp3', 'w_p_rain.mp3', 'w_p_sun.mp3', 'ask.mp3', 'cagar.mp3', 'cagar2.mp3', 'ciao.mp3', 'conto.mp3', 'grazie.mp3', 'lavora.mp3', 'mama.mp3', 'mama2.mp3', 'matina.mp3', 'neto.mp3', 'notte.mp3', 'patente.mp3', 'straco.mp3', ];
-self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
+const FILES = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'smrcanje.mp3', 'segar.mp3', 'rutto.mp3', 'fiasche.mp3', 'kosilnica.mp3', 'traktor.mp3', 'curek.mp3', 'ask.mp3', 'cagar.mp3', 'cagar2.mp3', 'conto.mp3', 'mama.mp3', 'mama2.mp3', 'glas_combini.wav', 'glas_w_p_sun.wav', 'glas_w_p_rain.wav', 'glas_w_d_sun.wav', 'glas_w_d_rain.wav', 'glas_ciao.wav', 'glas_matina.wav', 'glas_notte.wav', 'glas_lavora.wav', 'glas_straco.wav', 'glas_cika.wav', 'glas_pisada.wav', 'glas_boss.wav', 'glas_neto.wav', 'glas_patente.wav', 'glas_grazie.wav', 'glas_motovilc.wav', 'glas_zita.wav', 'glas_imbriago.wav', 'glas_crepar.wav', 'glas_segar.wav', 'glas_fiasche.wav'];
+self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => Promise.allSettled(FILES.map(f => c.add(f)))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
   const req = e.request;
