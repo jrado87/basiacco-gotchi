@@ -278,7 +278,7 @@ function endAct() {
   if (a.type === 'work') { const c = 3; st.coins += c; st.dayStats.earned += c; say('Fini! +' + c + ' šoldi', 'bas', false); beep(1200, .08); beep(1500, .1, .1); }
   if (a.type === 'drunk') { st.sleep = true; st.drunkSleep = true; setTimeout(() => say('Zzz... (spi)', 'bas'), 200); }
   if (a.type === 'pee') { st.bladder = 0; say('Aaah...', 'bas', false); }
-  if (a.type === 'cig') { st.cigs = 5; st.smokeUntil = nowMs() + 12000; st.nextSmoke = nowMs() + rnd(120000, 240000); }
+  if (a.type === 'cig') { st.cigs = 5; st.nextSmoke = nowMs() + rnd(120000, 240000); }
   if (a.type === 'till') { st.fab = Math.min(100, st.fab + 10); say('Eco te posi somenar motovilc', 'bas'); setTimeout(() => { st.wine = (st.wine || 0) + 5; preview = { type: 'tanica', until: nowMs() + 4000 }; say('Tò, una tanica de vin da 5 litri!', 'fab', false); beep(660, .1); beep(880, .12, .12); beep(1100, .2, .26); save(); ui(); }, 2600); }
   if (a.type === 'mow') { drinkUp(); setTimeout(() => say('Grazie Fabricio!', 'bas'), 300); }
   if (a.type === 'mama' && a.home) { st.sleep = true; }
@@ -390,13 +390,17 @@ function checkDeath() {
   say('Basiacco xe morto de sede... R.I.P.', 'bas', false);
   [523, 494, 466, 440].forEach((f, i) => beep(f, .35, i * .4, .07));
 }
+// every now and then he pesters you for no reason
+const CHAT = 'Pa pa bel, coša te combini?';
+let nextChat = nowMs() + rnd(20000, 60000);
+const smoking = () => !st.dead && !st.sleep && (!busy() || (st.act.type === 'cig' && nowMs() - st.act.at >= 11000));
 function auto() {
   checkDeath(); if (st.dead) return;
   if (dryDays() >= WARN_D && nowMs() >= (st.nextBeg || 0) && !busy()) { st.nextBeg = nowMs() + 25000; startAct('ask', 4); say('Pa bel, dame subito una bira che sto per crepar de sede!', 'bas'); return; }
   if (st.sleep || busy()) return;
   if ((st.bladder || 0) >= 100 && nowMs() - lastSay > 4000) { startPee(); return; }
   if (nowMs() >= (st.nextSmoke || 0)) {
-    if (st.cigs > 0) { st.cigs--; st.smokeUntil = nowMs() + 12000; st.nextSmoke = nowMs() + rnd(120000, 240000); save(); ui(); }
+    if (st.cigs > 0) { st.cigs--; st.nextSmoke = nowMs() + rnd(120000, 240000); save(); ui(); }
     else {
       // out of cigarettes: no licence, so he cycles to the tobacco shop and back
       st.nextSmoke = nowMs() + 30000; startAct('cig', 16); say('Maledetta patente!', 'bas');
@@ -406,11 +410,12 @@ function auto() {
     return;
   }
   if (st.worry >= 100) { startAct('mama', 7, { home: true }); st.worry = 50; say(LINES.mama2, 'mama'); save(); return; }
-  if (st.thirst >= 60 && nowMs() >= st.nextAsk && nowMs() - lastSay > 5000) { st.nextAsk = nowMs() + rnd(20000, 30000); startAct('ask', 2.8); say(LINES.ask, 'bas'); }
+  if (st.thirst >= 60 && nowMs() >= st.nextAsk && nowMs() - lastSay > 5000) { st.nextAsk = nowMs() + rnd(20000, 30000); startAct('ask', 2.8); say(LINES.ask, 'bas'); return; }
+  if (nowMs() >= nextChat && nowMs() - lastSay > 5000) { nextChat = nowMs() + rnd(60000, 180000); say(CHAT, 'bas'); }
 }
 
 // ---------------- render LCD
-function cigSmoke(bx, by, t) {
+function cigSmoke(bx, by, t, riding = false) {
   // cigarette: white body with dark outline, glowing tip
   L.fillStyle = '#24301c'; L.fillRect((bx + 10) * PX, (by + 8) * PX - 2, PX * 4 + 2, PX + 4);
   L.fillStyle = '#ffffff'; L.fillRect((bx + 10) * PX, (by + 8) * PX, PX * 3, PX);
@@ -418,7 +423,7 @@ function cigSmoke(bx, by, t) {
   // smoke puffs rising and growing
   for (let i = 0; i < 6; i++) {
     const k = (t * .35 + i / 6) % 1, sz = 1 + Math.floor(k * 3);
-    const x = bx + 14 + Math.round(Math.sin(t * 1.6 + i * 1.3) * 2 + k * 4), y = by + 7 - Math.round(k * 12);
+    const x = bx + 14 + Math.round(Math.sin(t * 1.6 + i * 1.3) * 2 + k * (riding ? -18 : 4)), y = by + 7 - Math.round(k * 12); // on the bike the smoke trails behind him
     L.globalAlpha = .9 * (1 - k * .8); L.fillStyle = k < .5 ? '#5f6e48' : '#8e9a76';
     L.fillRect(x * PX, y * PX, PX * sz, PX * sz);
   }
@@ -448,6 +453,7 @@ function bikeRide(gx, gy, t, back) {
   // Basiacco upper body on the saddle
   const by = gy - 22 - bob;
   for (let j = 0; j < 14; j++) { const row = SP.bas[j]; for (let i = 0; i < row.length; i++) { const ch = row[i]; if (ch === '#' || ch === '+') px(gx - 2 + i, by + j, C[ch]); } }
+  if (back) cigSmoke(gx - 2, by, t, true); // on the way there he has none left
   L.restore();
 }
 function tractor(gx, gy, t) {
@@ -610,7 +616,7 @@ function draw() {
   const bx = 10 + (a ? 0 : Math.round(Math.sin(t * .8) * 3)), by = 13 + (f2 && a !== 'drink' ? 1 : 0);
   const blink = Math.floor(t * 1.3) % 6 === 0;
   spr(blink ? 'basBlink' : 'bas', bx, by);
-  if (nowMs() < (st.smokeUntil || 0) && a !== 'drink') cigSmoke(bx, by, t);
+  if (a !== 'drink') cigSmoke(bx, by, t);
   if (a === 'drink') spr('beer', bx + 10, by + 5 - f2 * 3);
   else spr('beer', bx + 15, by + 12);
   if (st.belly > 20) { L.fillStyle = '#24301c'; L.fillRect((bx + 3) * PX, (by + 15) * PX, PX, PX); L.fillRect((bx + 12) * PX, (by + 15) * PX, PX, PX); }
@@ -631,7 +637,7 @@ function ui() {
   else w.hidden = true;
   $('stats').innerHTML = [
     ['Žeja', hearts(st.thirst, true)], ['Energija', hearts(st.energy)], ['Mama skrbi', hearts(st.worry, true)], ['Fabricio ga ima rad', hearts(st.fab)],
-    ['Šoldi', `<b>${st.coins}</b><small>tanica vina: ${(st.wine || 0).toFixed(1).replace('.', ',')} l</small>`], ['Trebuh', `<b>${(95 + st.belly / 4).toFixed(1)} kg</b>`], ['Starost', `<b>${age} ${age === 1 ? 'dan' : 'dni'}</b><small>Basiacco št. ${st.gen} · trofeje: ${st.trophies}</small>`], ['Čiki', `<b>${st.cigs}</b><small>${nowMs() < (st.smokeUntil || 0) ? 'ravno kadi' : 'v škatlici'}</small>`],
+    ['Šoldi', `<b>${st.coins}</b><small>tanica vina: ${(st.wine || 0).toFixed(1).replace('.', ',')} l</small>`], ['Trebuh', `<b>${(95 + st.belly / 4).toFixed(1)} kg</b>`], ['Starost', `<b>${age} ${age === 1 ? 'dan' : 'dni'}</b><small>Basiacco št. ${st.gen} · trofeje: ${st.trophies}</small>`], ['Čiki', `<b>${st.cigs}</b><small>${smoking() ? 'ravno kadi' : 'v škatlici'}</small>`],
   ].map(([l, v]) => `<div class="st"><small>${l}</small>${v}</div>`).join('');
   $('chL').innerHTML = todays().map(([id, txt]) => `<li class="${st.doneToday.includes(id) ? 'done' : ''}">${txt}</li>`).join('');
 }

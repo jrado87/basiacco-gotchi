@@ -16,7 +16,7 @@ V repozitoriju odpri **Settings → Pages**, pod *Source* izberi vejo `main` in 
 
 ## Čiki
 
-Basiacco vsakih nekaj minut sam pokadi čik (vidi se dim). Ko mu jih zmanjka, gre s kolesom (vozniške nima več) do trafike, reče „De dejte mi ene Boss Light, prosim“ in se z novo škatlico (5 čikov) vrne.
+Kadar ne pije in nič ne dela, Basiacco skozi kadi; en čik mu traja 2–4 minute. Vsake toliko te kar tako vpraša „Pa pa bel, coša te combini?“. Ko mu čikov zmanjka, gre s kolesom (vozniške nima več) do trafike, reče „De dejte mi ene Boss Light, prosim“ in se z novo škatlico (5 čikov) vrne. Kadi samo na poti nazaj.
 
 ## Vreme
 
