@@ -99,7 +99,7 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 const KEY = 'basiacco_gotchi_v1';
 const nowMs = () => Date.now();
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
-const LINES = { ask: 'Pap pa bel... dame una bira!', mama: 'Ma stellina mia bella, vien casa, te prego!', cagar: 'Ma va cagar diocaan!', cagar2: 'Ma va cagaaaar...', mama2: 'Stellina mia bela, va casa te prego!' };
+const LINES = { late: 'Kaj, zdej se pride?? Diiioo porco!!! Morat it domov, ki me kliče mama!', ask: 'Pap pa bel... dame una bira!', mama: 'Ma stellina mia bella, vien casa, te prego!', cagar: 'Ma va cagar diocaan!', cagar2: 'Ma va cagaaaar...', mama2: 'Stellina mia bela, va casa te prego!' };
 
 // ---------------- sound
 let AC = null, soundOn = true;
@@ -137,7 +137,6 @@ const SP = {
   heart: ['.#.#.', '#####', '.###.', '..#..'],
   cyp: ['..#..', '.###.', '.###.', '#####', '#####', '.###.', '..#..'],
   moon: ['.##.', '#...', '#...', '.##.'],
-  shovel: ['.#', '.#', '.#', '###', '###'],
   tanica: ['..##..', '.####.', '######', '#++++#', '#++++#', '#++++#', '#++++#', '######'],
   tiller: ['#......', '.#.....', '..####.', '.######', '#.#.#.#'],
   mower: ['.....#', '....#.', '####..', '#####.', '.#..#.'],
@@ -227,7 +226,7 @@ let lastSay = 0;
 function say(text, who = 'bas', voiceOn = true) {
   lastSay = nowMs();
   const el = $('say'); el.textContent = text; el.style.visibility = 'visible';
-  clearTimeout(sayT); sayT = setTimeout(() => { el.style.visibility = 'hidden'; }, 3800);
+  clearTimeout(sayT); sayT = setTimeout(() => { el.style.visibility = 'hidden'; }, text === LINES.late ? 8000 : 3800);
   if (voiceOn && text === LINES.mama2) { const c = CLIPS[text]; if (c && soundOn) c.onended = () => setTimeout(mamaReply, 250); else setTimeout(mamaReply, 2800); }
   if (voiceOn && soundOn) playClip(CLIPS[text], () => playClip(SPOKEN[text]));
 }
@@ -242,7 +241,7 @@ const MOWER = new Audio('kosilnica.mp3'); MOWER.preload = 'auto'; MOWER.volume =
 const PEE = new Audio('curek.mp3'); PEE.preload = 'auto'; PEE.volume = .8;
 const TRACTOR = new Audio('traktor.mp3'); TRACTOR.preload = 'auto'; TRACTOR.volume = .8;
 // Basiacco speaks with the generated voice, except LINES.ask, which is the real recording
-for (const [t, f] of [[LINES.ask, 'ask.mp3'], ['Pa bel, coša te combini?', 'glas_combini.wav'], [LINES.mama, 'mama.mp3'], [LINES.cagar, 'cagar.mp3'], [LINES.cagar2, 'cagar2.mp3'], [LINES.mama2, 'mama2.mp3'], ['Grazie Fabricio!', 'glas_grazie.wav'], ['Maledetta patente!', 'glas_patente.wav'], ['Xe za neto, orco dio!!', 'glas_neto.wav'], ['Zzz... (spi)', 'smrcanje.mp3'], ['Da dame una čika daj, no go voja de andar xo in enca', 'glas_cika2.wav'], ['De dejte mi ene Boss Light, prosim', 'glas_boss.wav'], ['Mejo una bela pisada ke una bruta guada', 'glas_pisada.wav'], ['Eco te posi somenar motovilc', 'glas_motovilc.wav'], ['Son drio la casa, sta zita!', 'glas_zita.wav'], ['Da dame una čika daj', 'glas_cika.wav'], ['Orco dindio... non rivo nianca star in pie...', 'glas_imbriago.wav'], ['Pa bel, dame subito una bira che sto per crepar de sede!', 'glas_crepar.wav'], ['Va segar erba!', 'segar.mp3'], ['Basiaccò!!! Disbrata quelle fiasche, too maare grega', 'fiasche.mp3'], ['Basiacco... massa straco...', 'glas_straco.wav'], ['Pa pa bel, me toca...', 'glas_lavora.wav'], ['Pa bel, son imbriago... vado dormir', 'glas_notte.wav'], ['Chi xe?? Chi rompi le bale sta ora??', 'glas_matina.wav'], ['Ciao! Son el picio Basiacco!', 'glas_ciao.wav'], ['Ultima bira, te ga capì??', 'conto.mp3']]) { const a = new Audio(f); a.preload = 'auto'; a.volume = .9; a.addEventListener('play', () => { try { music.volume = .1; } catch (e) {} }); a.addEventListener('ended', () => { try { music.volume = .35; } catch (e) {} }); CLIPS[t] = a; }
+for (const [t, f] of [[LINES.ask, 'ask.mp3'], [LINES.late, 'glas_kamion.wav'], ['Pa bel, coša te combini?', 'glas_combini.wav'], [LINES.mama, 'mama.mp3'], [LINES.cagar, 'cagar.mp3'], [LINES.cagar2, 'cagar2.mp3'], [LINES.mama2, 'mama2.mp3'], ['Grazie Fabricio!', 'glas_grazie.wav'], ['Maledetta patente!', 'glas_patente.wav'], ['Xe za neto, orco dio!!', 'glas_neto.wav'], ['Zzz... (spi)', 'smrcanje.mp3'], ['Da dame una čika daj, no go voja de andar xo in enca', 'glas_cika2.wav'], ['De dejte mi ene Boss Light, prosim', 'glas_boss.wav'], ['Mejo una bela pisada ke una bruta guada', 'glas_pisada.wav'], ['Eco te posi somenar motovilc', 'glas_motovilc.wav'], ['Son drio la casa, sta zita!', 'glas_zita.wav'], ['Da dame una čika daj', 'glas_cika.wav'], ['Orco dindio... non rivo nianca star in pie...', 'glas_imbriago.wav'], ['Pa bel, dame subito una bira che sto per crepar de sede!', 'glas_crepar.wav'], ['Va segar erba!', 'segar.mp3'], ['Basiaccò!!! Disbrata quelle fiasche, too maare grega', 'fiasche.mp3'], ['Basiacco... massa straco...', 'glas_straco.wav'], ['Pa pa bel, me toca...', 'glas_lavora.wav'], ['Pa bel, son imbriago... vado dormir', 'glas_notte.wav'], ['Chi xe?? Chi rompi le bale sta ora??', 'glas_matina.wav'], ['Ciao! Son el picio Basiacco!', 'glas_ciao.wav'], ['Ultima bira, te ga capì??', 'conto.mp3']]) { const a = new Audio(f); a.preload = 'auto'; a.volume = .9; a.addEventListener('play', () => { try { music.volume = .1; } catch (e) {} }); a.addEventListener('ended', () => { try { music.volume = .35; } catch (e) {} }); CLIPS[t] = a; }
 for (const [t, f] of [['Va segar erba!', 'segar'], ['Basiaccò!!! Disbrata quelle fiasche, too maare grega', 'fiasche']]) { const a = new Audio('glas_' + f + '.wav'); a.preload = 'auto'; SPOKEN[t] = a; }
 // after "Grazie Fabricio!" he burps
 CLIPS['Grazie Fabricio!']?.addEventListener('ended', () => { if (!soundOn) return; setTimeout(() => { try { BURP.currentTime = 0; BURP.play().catch(() => {}); } catch (e) {} say('Buuurp!', 'bas', false); }, 150); });
@@ -268,7 +267,7 @@ const busy = () => !!st.act && st.act.type !== 'ask';
 const ACTS = [
   ['beer', 'Daj mu biro', () => st.coins >= 2 ? '2 šolda' : 'na upanje pri Fabriciu'],
   ['wine', 'Kozarec vina', () => (st.wine || 0) >= 0.5 ? 'iz tanike, še ' + st.wine.toFixed(1).replace('.', ',') + ' l' : 'tanica je prazna (frezaj vrt)'],
-  ['work', 'V službo', () => '+3 šoldi, utrudi ga'],
+  ['work', 'V službo', () => '3 palete na kamion, +3 šoldi'],
   ['walk', 'Sprehod po Formavivi', () => 'manjši trebuh'],
   ['mama', 'Pokliči mamo', () => 'mama manj skrbi'],
   ['sleep', 'Spat domov', () => st.sleep ? (drunkLeft() ? 'pijan spi še ' + drunkLeft() + ' min' : 'zbudi ga') : 'nabere energijo'],
@@ -297,7 +296,11 @@ function act(k) {
     else if (Math.random() < st.fab / 120) { st.fab -= 15; st.dayStats.credit++; drinkUp(); say('Ultima bira, te ga capì??', 'fab'); }
     else { st.fab -= 10; st.closedUntil = nowMs() + 90000; startAct('cagar', 3.2); say(LINES.cagar2, 'fab'); }
   }
-  if (k === 'work') { if (st.energy < 15) { say('Basiacco... massa straco...', 'bas'); return; } st.energy -= 15; st.thirst += 20; startAct('work', 25); say('Pa pa bel, me toca...', 'bas'); }
+  if (k === 'work') { if (st.energy < 15) { say('Basiacco... massa straco...', 'bas'); return; } st.energy -= 15; st.thirst += 20; startAct('work', WORK_SEC); say('Pa pa bel, me toca...', 'bas');
+    // a short beep for every pallet on the truck
+    for (let i = 1; i <= PALLETS; i++) setTimeout(() => { if (st.act && st.act.type === 'work') { beep(700, .06); beep(950, .08, .08); } }, (WAIT + i * TRIP - .8) * 1000);
+    // the truck is late: he tells the driver what he thinks
+    setTimeout(() => { if (st.act && st.act.type === 'work') say(LINES.late, 'bas'); }, 4400); }
   if (k === 'walk') { if (st.energy < 10) { say('Basiacco... massa straco...', 'bas'); return; } st.energy -= 10; st.thirst += 10; st.belly = Math.max(0, st.belly - 8); startAct('walk', 6); say('Maledetta patente!', 'bas'); }
   if (k === 'mama') { st.worry = Math.max(0, st.worry - 40); st.dayStats.calls++; startAct('mama', 7); say(LINES.mama2, 'mama'); }
   if (k === 'till') { if (st.energy < 15) { say('Basiacco... massa straco...', 'bas'); return; } st.energy -= 15; st.thirst += 15; startAct('till', 15); say('Brrrm... frezam vrt za Fabricia', 'bas', false); setTimeout(() => { if (soundOn && st.act && st.act.type === 'till') { try { TRACTOR.currentTime = 0; TRACTOR.play().catch(() => {}); } catch (e) {} } }, 600); }
@@ -376,7 +379,7 @@ function checkDeath() {
 // every now and then he pesters you for no reason
 const CHAT = 'Pa bel, coša te combini?';
 let nextChat = nowMs() + rnd(20000, 60000);
-const smoking = () => !st.dead && !st.sleep && (!busy() || (st.act.type === 'cig' && nowMs() - st.act.at >= 11000));
+const smoking = () => !st.dead && !st.sleep && (!busy() || st.act.type === 'work' || (st.act.type === 'cig' && nowMs() - st.act.at >= 11000));
 function auto() {
   checkDeath(); if (st.dead) return;
   if (dryDays() >= WARN_D && nowMs() >= (st.nextBeg || 0) && !busy()) { st.nextBeg = nowMs() + 25000; startAct('ask', 4); say('Pa bel, dame subito una bira che sto per crepar de sede!', 'bas'); return; }
@@ -475,6 +478,68 @@ function tractor(gx, gy, t) {
   // two equal wheels
   wheel(gx + 6, gy - 4, 4, t); wheel(gx + 21, gy - 4, 4, t);
 }
+// ---- job: forklift moves 3 pallets from the warehouse onto the truck, then the truck leaves
+const PALLETS = 3, TRIP = 8, WAIT = 12, WORK_SEC = WAIT + PALLETS * TRIP + 4; // WAIT: the truck comes late and he yells at the driver
+function pallet(x, y) { // y = bottom row
+  const D = '#24301c', M = '#5f6e48';
+  rect(x, y - 5, 6, 5, D); rect(x + 1, y - 4, 4, 3, M); rect(x + 2, y - 4, 1, 3, D);
+  rect(x, y, 6, 1, M); px(x, y, D); px(x + 3, y, D); px(x + 5, y, D);
+}
+function forklift(c, forkY, left, load, t, moving, cam) { // c = middle of the vehicle, forkY = row of the forks
+  const D = '#24301c', M = '#5f6e48', gy = 34, bob = moving ? Math.floor(t * 8) % 2 : 0;
+  L.save();
+  // drawn facing right in columns 0-20, mirrored when driving left
+  if (left) L.setTransform(-1, 0, 0, 1, (c - 14 - cam + 21) * PX, 0); else L.setTransform(1, 0, 0, 1, (c - 6 - cam) * PX, 0);
+  const by = gy - 23 - bob;
+  for (let j = 0; j < 14; j++) { const row = SP.bas[j]; for (let i = 0; i < row.length; i++) { const ch = row[i]; if (ch === '#' || ch === '+') px(i - 2, by + j, C[ch]); } }
+  santaHat(-2, by);
+  // body with counterweight, steering wheel
+  rect(-1, gy - 9 - bob, 4, 7, D); rect(0, gy - 7 - bob, 14, 5, D); rect(3, gy - 6 - bob, 9, 2, M);
+  rect(11, gy - 11 - bob, 1, 4, D); rect(9, gy - 11 - bob, 3, 1, D);
+  // mast and forks
+  rect(14, 12, 1, 22, D); rect(13, 12, 1, 1, D); rect(15, forkY - 3, 1, 4, D); rect(15, forkY, 6, 1, D);
+  if (load) pallet(15, forkY);
+  cigSmoke(-2, by, t, moving);
+  const w = moving ? t : 0; wheel(2, gy - 2, 2, w); wheel(11, gy - 2, 2, w);
+  L.restore();
+}
+function warehouse(sec, t) {
+  const el = Math.max(0, sec - WAIT), early = sec < WAIT, yell = sec > 4.4 && sec < WAIT - .5;
+  const D = '#24301c', M = '#5f6e48', BG = '#b7c49a';
+  const HOME = 15, DOCK = 43, CARRY = 32, BED = 26;
+  const mix = (a, b, k) => a + (b - a) * clamp(k, 0, 1);
+  const trip = Math.min(PALLETS, Math.floor(el / TRIP)), e = el - trip * TRIP, over = trip >= PALLETS;
+  const top = 22 + trip * 6; // bottom row of the pallet he takes next
+  let c = DOCK, forkY = CARRY, left = false, load = false, moving = false, slide = -1;
+  if (!over && !early) {
+    if (e < 2.4) { left = true; moving = true; c = mix(DOCK, HOME, e / 2.2); forkY = mix(CARRY, top, (e - 1) / 1); }
+    else if (e < 3.2) { left = true; load = true; c = HOME; forkY = mix(top, top - 2, (e - 2.4) / .5); }
+    else if (e < 5.6) { load = true; moving = true; c = mix(HOME, DOCK, (e - 3.2) / 2.4); forkY = mix(top - 2, BED - 2, (e - 3.2) / 1.6); }
+    else if (e < 6.4) { load = true; forkY = mix(BED - 2, BED, (e - 5.6) / .6); }
+    else { slide = clamp((e - 6.4) / .8, 0, 1); forkY = mix(BED, CARRY, (e - 7.2) / .7); }
+  }
+  c = Math.round(c); forkY = Math.round(forkY);
+  const cam = Math.round((c - HOME) * 32 / (DOCK - HOME)); // whole truck in view when he is at the dock
+  L.save(); L.translate(-cam * PX, 0);
+  rect(0, 35, 80, 1, D);
+  // warehouse: roof with sign, back wall, pallets still waiting
+  rect(0, 0, 29, 5, D); ptext('SKLADIŠČE', 3, 1, true); rect(27, 5, 2, 3, D);
+  for (let y = 8; y < 35; y += 2) rect(28, y, 1, 1, M);
+  const gone = trip + (!over && e >= 2.4 ? 1 : 0);
+  for (let i = gone; i < PALLETS; i++) pallet(1, 22 + i * 6);
+  // truck: flat bed, cab, wheels; drives off once it is loaded
+  const off = over ? Math.round(Math.pow(Math.max(0, e - 1.2), 2) * 6) : early ? Math.round(32 * Math.pow(1 - clamp((sec - 2.4) / 1.8, 0, 1), 2)) : 0, tx = 52 + off;
+  rect(tx, 27, 20, 2, D); rect(tx + 1, 29, 18, 1, M);
+  rect(tx + 20, 15, 7, 15, D); rect(tx + 22, 17, 4, 5, BG); rect(tx + 23, 18, 2, 1, D); rect(tx + 23, 20, 2, 2, M); rect(tx + 21, 24, 5, 3, M); px(tx + 27, 28, D);
+  wheel(tx + 4, 32, 2, off ? t : 0); wheel(tx + 9, 32, 2, off ? t : 0); wheel(tx + 22, 32, 2, off ? t : 0);
+  for (let i = 0; i < trip; i++) pallet(tx + 14 - i * 7, 26);
+  if (slide >= 0) pallet(tx + Math.round((14 - trip * 7) * slide), 26);
+  L.restore();
+  forklift(c + (yell ? Math.floor(t * 12) % 2 : 0), forkY, left, load, t, moving, cam);
+  if (yell && Math.floor(t * 4) % 2) for (let i = 0; i < 3; i++) spr('bang', 24 + i * 2, 8);
+  const n = trip + (slide >= 1 ? 1 : 0);
+  if (cam > 12 && !early) ptext(n + '/' + PALLETS, 32, 1);
+}
 function draw() {
   if (st.dead) {
     const t = performance.now() / 1000, f2 = Math.floor(t * 2) % 2;
@@ -568,9 +633,7 @@ function draw() {
     return;
   }
   if (a === 'work') {
-    const x = 8 + Math.floor((Math.sin(t * 1.5) + 1) * 8);
-    spr('bas', x, 12 + f2); spr('shovel', x + 16, 22 - f2);
-    if (f2) spr('coin', 40, 4);
+    warehouse((nowMs() - st.act.at) / 1000, t);
     return;
   }
   if (a === 'mama') {

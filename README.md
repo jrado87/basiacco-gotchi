@@ -14,6 +14,10 @@ V repozitoriju odpri **Settings → Pages**, pod *Source* izberi vejo `main` in 
 
 Če dobi 5 pijač v 20 minutah, se napije: žeja pade na nič, opoteka se, z zapletenim jezikom reče „Orco dindio… non rivo nianca star in pie…“, pade in zaspi. Zbudiš ga lahko šele čez 15 minut.
 
+## Služba
+
+V službi dela na viličarju: iz skladišča na kamion naloži 3 palete (vse skupaj 40 sekund), s čikom v ustih. Kamion vedno zamudi, zato se najprej zadere na kamionista. Ko je kamion poln, odpelje, Basiacco pa dobi 3 šolde.
+
 ## Čiki
 
 Kadar ne pije in nič ne dela, Basiacco skozi kadi; en čik mu traja 2–4 minute. Vsake toliko te kar tako vpraša „Pa bel, coša te combini?“. Ko mu čikov zmanjka, gre s kolesom (vozniške nima več) do trafike, reče „De dejte mi ene Boss Light, prosim“ in se z novo škatlico (5 čikov) vrne. Kadi samo na poti nazaj. Če ima samo 0 ali 1 črtico energije, je preutrujen za kolo in za čike prosi Fabricia.
