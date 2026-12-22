@@ -503,6 +503,24 @@ function forklift(c, forkY, left, load, t, moving, cam) { // c = middle of the v
   const w = moving ? t : 0; wheel(2, gy - 2, 2, w); wheel(11, gy - 2, 2, w);
   L.restore();
 }
+// forklift sound, made live so it follows what he is doing: hum, driving whine, hydraulic lift, reversing beeps
+let forkMode = null, FORK = null, forkBeep = 0;
+const FORK_SND = { idle: [95, 190, .022], back: [150, 430, .05], drive: [135, 380, .055], lift: [110, 640, .05] }; // hum Hz, whine Hz, loudness
+function forkSound() {
+  const m = soundOn && !document.hidden ? forkMode : null, now = nowMs();
+  if (!m) { if (FORK) { const f = FORK; FORK = null; f.out.gain.setTargetAtTime(0, AC.currentTime, .08); setTimeout(() => { f.hum.stop(); f.whine.stop(); f.out.disconnect(); }, 500); } return; }
+  const a = ac(); if (!a) return;
+  if (!FORK) {
+    const hum = a.createOscillator(), whine = a.createOscillator(), wg = a.createGain(), lp = a.createBiquadFilter(), out = a.createGain();
+    hum.type = 'sawtooth'; whine.type = 'triangle'; wg.gain.value = .6; lp.type = 'lowpass'; lp.frequency.value = 1400; out.gain.value = 0;
+    hum.frequency.value = 60; whine.frequency.value = 120;
+    hum.connect(lp); whine.connect(wg).connect(lp); lp.connect(out).connect(a.destination); hum.start(); whine.start();
+    FORK = { hum, whine, out };
+  }
+  const [h, w, v] = FORK_SND[m], shake = 1 + Math.sin(now / 45) * .02;
+  FORK.hum.frequency.setTargetAtTime(h * shake, a.currentTime, .18); FORK.whine.frequency.setTargetAtTime(w * shake, a.currentTime, .25); FORK.out.gain.setTargetAtTime(v, a.currentTime, .1);
+  if (m === 'back' && now - forkBeep > 560) { forkBeep = now; beep(1250, .24, 0, .035); }
+}
 function warehouse(sec, t) {
   const el = Math.max(0, sec - WAIT), early = sec < WAIT, yell = sec > 4.4 && sec < WAIT - .5;
   const D = '#24301c', M = '#5f6e48', BG = '#b7c49a';
@@ -518,6 +536,7 @@ function warehouse(sec, t) {
     else if (e < 6.4) { load = true; forkY = mix(BED - 2, BED, (e - 5.6) / .6); }
     else { slide = clamp((e - 6.4) / .8, 0, 1); forkY = mix(BED, CARRY, (e - 7.2) / .7); }
   }
+  forkMode = moving ? (left ? 'back' : 'drive') : !early && !over && e < 7.9 ? 'lift' : 'idle';
   c = Math.round(c); forkY = Math.round(forkY);
   const cam = Math.round((c - HOME) * 32 / (DOCK - HOME)); // whole truck in view when he is at the dock
   L.save(); L.translate(-cam * PX, 0);
@@ -749,13 +768,13 @@ ui();
 let lastT = nowMs(), lastSave = nowMs();
 function frame() {
   const n = nowMs(); tick(n - lastT); lastT = n;
-  auto(); draw();
+  forkMode = null; auto(); draw(); forkSound();
   if (n - lastSave > 10000) { lastSave = n; save(); ui(); }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 setInterval(ui, 3000);
-document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); forkSound(); } });
 window.claude?.hot?.snapshot?.(() => st);
 // installable app (PWA): offline cache + install button
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
