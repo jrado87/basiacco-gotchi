@@ -198,7 +198,7 @@ function tick(ms) {
   // per minute: tuned for a pet you open a few times a day
   if (st.sleep) { st.energy += 2 * m; st.thirst += 0.3 * m; st.worry -= 2 * m; }
   else { st.thirst += 0.35 * m; st.energy -= (isNight() ? 0.24 : 0.12) * m; st.worry += (isNight() ? 0.5 : 0.25) * m; }
-  st.fab += (st.bottles >= 4 ? -2 : 1.5) * m;
+  st.fab += (st.bottles >= MESS ? -2 : 1.5) * m;
   for (const k of ['thirst', 'energy', 'worry', 'fab']) st[k] = clamp(st[k], 0, 100);
   if (st.act && nowMs() >= st.act.until) endAct();
 }
@@ -287,7 +287,7 @@ function act(k) {
   if ((k === 'beer' || k === 'wine') && (st.bladder || 0) >= 100) { startPee(); return; }
   if (k === 'wine') {
     if ((st.wine || 0) < 0.5) { say('Tanica xe vuota...', 'bas', false); return; }
-    st.wine = Math.round((st.wine - 0.5) * 10) / 10; drinkUp(25); say('Un bicer de vin dela tanica!', 'bas', false);
+    st.wine = Math.round((st.wine - 0.5) * 10) / 10; drinkUp(25, false); say('Un bicer de vin dela tanica!', 'bas', false);
   }
   if (k === 'beer') {
     if (nowMs() < st.closedUntil) { say('Fabricio ga ne pusti v bar!', 'bas', false); return; }
@@ -303,12 +303,15 @@ function act(k) {
   if (k === 'clean') { if (!st.bottles) { say('Xe za neto, orco dio!!', 'bas'); return; } st.bottles = 0; st.dayStats.cleaned++; beep(900, .05); beep(700, .05, .07); say('Xe za neto, orco dio!!', 'bas'); }
   done();
 }
-function drinkUp(amount = 34) {
+const MESS = 5; // empty beer bottles on the floor before Fabricio gets angry
+function drinkUp(amount = 34, bottle = true) {
+  if (bottle) st.bottles = Math.min(8, st.bottles + 1); // wine comes from the tanica: no bottle
+  const angry = bottle && st.bottles === MESS;
   st.lastDrink = nowMs();
   st.bladder = Math.min(100, (st.bladder || 0) + amount);
   st.streak = (st.streak || []).filter(x => nowMs() - x < 20 * 60000); st.streak.push(nowMs());
-  if (st.streak.length >= 5) { st.streak = []; const late = st.bottles === 2 ? 8000 : 3300; setTimeout(() => getDrunk(), late); }
-  if (st.bottles === 2) setTimeout(() => { preview = { type: 'cagar', until: nowMs() + 4500 }; say('Basiaccò!!! Disbrata quelle fiasche, too maare grega', 'fab'); }, 3200); st.thirst = Math.max(0, st.thirst - 45); st.belly = Math.min(60, st.belly + 6); st.bottles = Math.min(8, st.bottles + 1); st.fab = Math.min(100, st.fab + 3); st.worry += 6; startAct('drink', 2.4); beep(520, .1); beep(780, .12, .1); }
+  if (st.streak.length >= 5) { st.streak = []; const late = angry ? 9000 : 3300; setTimeout(() => getDrunk(), late); }
+  if (angry) setTimeout(() => { preview = { type: 'cagar', until: nowMs() + 4500 }; say('Basiaccò!!! Disbrata quelle fiasche, too maare grega', 'fab'); }, 3200); st.thirst = Math.max(0, st.thirst - 45); st.belly = Math.min(60, st.belly + 6); st.fab = Math.min(100, st.fab + 3); st.worry += 6; startAct('drink', 2.4); beep(520, .1); beep(780, .12, .1); }
 function done() { for (const k of ['thirst', 'energy', 'worry', 'fab']) st[k] = clamp(st[k], 0, 100); check(); save(); ui(); }
 function check() {
   for (const [id, , ok] of todays()) if (!st.doneToday.includes(id) && ok(st.dayStats)) { st.doneToday.push(id); st.trophies++; st.coins += 5; setTimeout(() => { say('Izziv opravljen! +5 šoldi', 'bas', false); beep(880, .1); beep(1100, .1, .12); beep(1320, .2, .24); }, 600); }
