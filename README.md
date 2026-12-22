@@ -16,7 +16,15 @@ V repozitoriju odpri **Settings → Pages**, pod *Source* izberi vejo `main` in 
 
 ## Čiki
 
-Kadar ne pije in nič ne dela, Basiacco skozi kadi; en čik mu traja 2–4 minute. Vsake toliko te kar tako vpraša „Pa bel, coša te combini?“. Ko mu čikov zmanjka, gre s kolesom (vozniške nima več) do trafike, reče „De dejte mi ene Boss Light, prosim“ in se z novo škatlico (5 čikov) vrne. Kadi samo na poti nazaj.
+Kadar ne pije in nič ne dela, Basiacco skozi kadi; en čik mu traja 2–4 minute. Vsake toliko te kar tako vpraša „Pa bel, coša te combini?“. Ko mu čikov zmanjka, gre s kolesom (vozniške nima več) do trafike, reče „De dejte mi ene Boss Light, prosim“ in se z novo škatlico (5 čikov) vrne. Kadi samo na poti nazaj. Če ima samo 0 ali 1 črtico energije, je preutrujen za kolo in za čike prosi Fabricia.
+
+## Energija
+
+Buden zdrži približno 14 ur podnevi in 7 ur ponoči, spanje ga napolni v slabi uri. Ko pade na nič, sam zaspi.
+
+## Božičkova kapa
+
+Prikaže se sama od 1. decembra do 6. januarja, vsako leto.
 
 ## Vreme
 

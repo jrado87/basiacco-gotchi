@@ -79,7 +79,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 </style>
 <section id="side">
   <h1>Basiaccotchi</h1>
-  <p>Mali digitalni Basiacco živi v tvojem telefonu. Ko je žejen, ti s čip-glaskom to tudi pove. Skrbi zanj: delo, bira, spanec in mama.</p>
+  <p>Mali digitalni Basiacco živi v tvojem telefonu. Ko je žejen, ti to tudi pove. Skrbi zanj: delo, bira, spanec in mama.</p>
   <div id="warn" role="alert" hidden></div>
   <div id="acts"></div>
   <div id="stats"></div>
@@ -101,58 +101,16 @@ const nowMs = () => Date.now();
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
 const LINES = { ask: 'Pap pa bel... dame una bira!', mama: 'Ma stellina mia bella, vien casa, te prego!', cagar: 'Ma va cagar diocaan!', cagar2: 'Ma va cagaaaar...', mama2: 'Stellina mia bela, va casa te prego!' };
 
-// ---------------- chip voice
-let AC = null, NOISE = null, soundOn = true;
+// ---------------- sound
+let AC = null, soundOn = true;
 function ac() {
   try {
-    if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); const n = AC.createBuffer(1, AC.sampleRate * .5, AC.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; NOISE = n; }
+    if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); }
     if (AC.state === 'suspended') AC.resume();
   } catch (e) { AC = null; }
   return AC;
 }
-const FORM = { a: [800, 1250], e: [480, 1900], i: [300, 2300], o: [500, 900], u: [340, 720] };
-function sylls(text) {
-  const out = [];
-  for (const raw of text.toLowerCase().split(/\s+/)) {
-    const w = raw.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, '');
-    if (w) (w.match(/[^aeiou]*[aeiou]+(?:[^aeiou]+$)?/g) || [w]).forEach(s => out.push(s));
-    if (/[.…,!?]/.test(raw)) out.push(raw.includes('.') || raw.includes('…') ? '||' : '|');
-  }
-  return out;
-}
-function voice(text, base, wave = 'square') {
-  const a = ac(); if (!a || !soundOn) return;
-  const out = a.createGain(); out.gain.value = .22;
-  const crush = a.createWaveShaper(); const c = new Float32Array(256);
-  for (let i = 0; i < 256; i++) { const x = i / 255 * 2 - 1; c[i] = Math.round(x * 5) / 5; }
-  crush.curve = c; crush.connect(out); out.connect(a.destination);
-  let t = a.currentTime + .03;
-  const list = sylls(text);
-  list.forEach((s, k) => {
-    if (s === '|') { t += .12; return; } if (s === '||') { t += .32; return; }
-    const v = (s.match(/[aeiou]/) || ['a'])[0], c0 = s[0], end = !/[aeiou]$/.test(s);
-    const dur = .1 + (end ? .05 : 0) + (k === list.length - 1 ? .12 : 0);
-    // consonant onset
-    if ('pbtdkcgq'.includes(c0)) burst(t, .025, 2500, crush);
-    else if ('szfvx'.includes(c0)) burst(t, .06, 5200, crush), t += .03;
-    else if ('mn'.includes(c0)) { hum(t, .05, base * .7, crush); t += .04; }
-    const o = a.createOscillator(); o.type = wave;
-    const f = base * (1 + (Math.random() - .5) * .18) * (k === list.length - 1 ? .9 : 1);
-    o.frequency.setValueAtTime(f * 1.08, t); o.frequency.linearRampToValueAtTime(f, t + dur * .5);
-    if ('rl'.includes(c0)) { o.frequency.setValueAtTime(f * 1.2, t); o.frequency.linearRampToValueAtTime(f, t + .04); }
-    const g = a.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + .012); g.gain.setValueAtTime(1, t + dur * .7); g.gain.linearRampToValueAtTime(0, t + dur);
-    const [f1, f2] = FORM[v];
-    for (const [ff, q, gv] of [[f1, 5, .9], [f2, 7, .6]]) { const bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = ff; bp.Q.value = q; const gg = a.createGain(); gg.gain.value = gv * 2.2; o.connect(bp).connect(gg).connect(g); }
-    const dry = a.createGain(); dry.gain.value = .15; o.connect(dry).connect(g);
-    g.connect(crush); o.start(t); o.stop(t + dur + .02);
-    if (end && 'ptkc'.includes(s[s.length - 1])) burst(t + dur - .01, .02, 3000, crush);
-    t += dur + .035;
-  });
-}
-function burst(t, d, f, dest) { const a = AC, s = a.createBufferSource(); s.buffer = NOISE; const bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; const g = a.createGain(); g.gain.setValueAtTime(.7, t); g.gain.exponentialRampToValueAtTime(.001, t + d); s.connect(bp).connect(g).connect(dest); s.start(t); s.stop(t + d + .02); }
-function hum(t, d, f, dest) { const a = AC, o = a.createOscillator(); o.type = 'triangle'; o.frequency.value = f; const g = a.createGain(); g.gain.setValueAtTime(.5, t); g.gain.linearRampToValueAtTime(0, t + d); o.connect(g).connect(dest); o.start(t); o.stop(t + d + .02); }
 function beep(f, d, when = 0, v = .06) { const a = ac(); if (!a || !soundOn) return; const o = a.createOscillator(), g = a.createGain(); o.type = 'square'; o.frequency.value = f; g.gain.setValueAtTime(v, a.currentTime + when); g.gain.exponentialRampToValueAtTime(.0001, a.currentTime + when + d); o.connect(g).connect(a.destination); o.start(a.currentTime + when); o.stop(a.currentTime + when + d + .03); }
-const V = { bas: t => voice(t, 560), mama: t => voice(t, 760, 'triangle'), fab: t => voice(t, 200, 'sawtooth') };
 
 // ---------------- pixel art (# dark, + mid)
 const SP = {
@@ -271,16 +229,21 @@ function say(text, who = 'bas', voiceOn = true) {
   const el = $('say'); el.textContent = text; el.style.visibility = 'visible';
   clearTimeout(sayT); sayT = setTimeout(() => { el.style.visibility = 'hidden'; }, 3800);
   if (voiceOn && text === LINES.mama2) { const c = CLIPS[text]; if (c && soundOn) c.onended = () => setTimeout(mamaReply, 250); else setTimeout(mamaReply, 2800); }
-  if (voiceOn) { const c = CLIPS[text]; if (c && soundOn) { try { c.currentTime = 0; c.play().catch(() => V[who](text)); } catch (e) { V[who](text); } } else V[who](text); }
+  if (voiceOn && soundOn) playClip(CLIPS[text], () => playClip(SPOKEN[text]));
 }
 const CLIPS = {};
+// spoken stand-ins for Fabricio, used when his mp3 is missing
+const SPOKEN = {};
+function playClip(c, fallback = () => {}) { if (!c) { fallback(); return; } try { c.currentTime = 0; c.play().catch(fallback); } catch (e) { fallback(); } }
 const BURP = new Audio('rutto.mp3'); BURP.preload = 'auto';
 // after mama's "Stellina mia bela..." he answers back
 function mamaReply() { say('Son drio la casa, sta zita!', 'bas'); }
 const MOWER = new Audio('kosilnica.mp3'); MOWER.preload = 'auto'; MOWER.volume = .7;
 const PEE = new Audio('curek.mp3'); PEE.preload = 'auto'; PEE.volume = .8;
 const TRACTOR = new Audio('traktor.mp3'); TRACTOR.preload = 'auto'; TRACTOR.volume = .8;
-for (const [t, f] of [[LINES.ask, 'ask.mp3'], [LINES.mama, 'mama.mp3'], [LINES.cagar, 'cagar.mp3'], [LINES.cagar2, 'cagar2.mp3'], [LINES.mama2, 'mama2.mp3'], ['Grazie Fabricio!', 'grazie.mp3'], ['Maledetta patente!', 'patente.mp3'], ['Xe za neto, orco dio!!', 'neto.mp3'], ['Zzz... (spi)', 'smrcanje.mp3'], ['Da dame una čika daj, no go voja de andar xo in enca', 'cika2.mp3'], ['De dejte mi ene Boss Light, prosim', 'boss.mp3'], ['Mejo una bela pisada ke una bruta guada', 'pisada.mp3'], ['Eco te posi somenar motovilc', 'motovilc.mp3'], ['Son drio la casa, sta zita!', 'zita.mp3'], ['Da dame una čika daj', 'cika.mp3'], ['Orco dindio... non rivo nianca star in pie...', 'imbriago.mp3'], ['Pa bel, dame subito una bira che sto per crepar de sede!', 'crepar.mp3'], ['Va segar erba!', 'segar.mp3'], ['Basiaccò!!! Disbrata quelle fiasche, too maare grega', 'fiasche.mp3'], ['Basiacco... massa straco...', 'straco.mp3'], ['Pa pa bel, me toca...', 'lavora.mp3'], ['Pa bel, son imbriago... vado dormir', 'notte.mp3'], ['Chi xe?? Chi rompi le bale sta ora??', 'matina.mp3'], ['Ciao! Son el picio Basiacco!', 'ciao.mp3'], ['Ultima bira, te ga capì??', 'conto.mp3']]) { const a = new Audio(f); a.preload = 'auto'; a.volume = .9; a.addEventListener('play', () => { try { music.volume = .1; } catch (e) {} }); a.addEventListener('ended', () => { try { music.volume = .35; } catch (e) {} }); CLIPS[t] = a; }
+// Basiacco speaks with the generated voice, except LINES.ask, which is the real recording
+for (const [t, f] of [[LINES.ask, 'ask.mp3'], ['Pa bel, coša te combini?', 'glas_combini.wav'], [LINES.mama, 'mama.mp3'], [LINES.cagar, 'cagar.mp3'], [LINES.cagar2, 'cagar2.mp3'], [LINES.mama2, 'mama2.mp3'], ['Grazie Fabricio!', 'glas_grazie.wav'], ['Maledetta patente!', 'glas_patente.wav'], ['Xe za neto, orco dio!!', 'glas_neto.wav'], ['Zzz... (spi)', 'smrcanje.mp3'], ['Da dame una čika daj, no go voja de andar xo in enca', 'glas_cika2.wav'], ['De dejte mi ene Boss Light, prosim', 'glas_boss.wav'], ['Mejo una bela pisada ke una bruta guada', 'glas_pisada.wav'], ['Eco te posi somenar motovilc', 'glas_motovilc.wav'], ['Son drio la casa, sta zita!', 'glas_zita.wav'], ['Da dame una čika daj', 'glas_cika.wav'], ['Orco dindio... non rivo nianca star in pie...', 'glas_imbriago.wav'], ['Pa bel, dame subito una bira che sto per crepar de sede!', 'glas_crepar.wav'], ['Va segar erba!', 'segar.mp3'], ['Basiaccò!!! Disbrata quelle fiasche, too maare grega', 'fiasche.mp3'], ['Basiacco... massa straco...', 'glas_straco.wav'], ['Pa pa bel, me toca...', 'glas_lavora.wav'], ['Pa bel, son imbriago... vado dormir', 'glas_notte.wav'], ['Chi xe?? Chi rompi le bale sta ora??', 'glas_matina.wav'], ['Ciao! Son el picio Basiacco!', 'glas_ciao.wav'], ['Ultima bira, te ga capì??', 'conto.mp3']]) { const a = new Audio(f); a.preload = 'auto'; a.volume = .9; a.addEventListener('play', () => { try { music.volume = .1; } catch (e) {} }); a.addEventListener('ended', () => { try { music.volume = .35; } catch (e) {} }); CLIPS[t] = a; }
+for (const [t, f] of [['Va segar erba!', 'segar'], ['Basiaccò!!! Disbrata quelle fiasche, too maare grega', 'fiasche']]) { const a = new Audio('glas_' + f + '.wav'); a.preload = 'auto'; SPOKEN[t] = a; }
 // after "Grazie Fabricio!" he burps
 CLIPS['Grazie Fabricio!']?.addEventListener('ended', () => { if (!soundOn) return; setTimeout(() => { try { BURP.currentTime = 0; BURP.play().catch(() => {}); } catch (e) {} say('Buuurp!', 'bas', false); }, 150); });
 
@@ -292,8 +255,8 @@ function endAct() {
   if (a.type === 'work') { const c = 3; st.coins += c; st.dayStats.earned += c; say('Fini! +' + c + ' šoldi', 'bas', false); beep(1200, .08); beep(1500, .1, .1); }
   if (a.type === 'drunk') { st.sleep = true; st.drunkSleep = true; setTimeout(() => say('Zzz... (spi)', 'bas'), 200); }
   if (a.type === 'pee') { st.bladder = 0; say('Aaah...', 'bas', false); }
-  if (a.type === 'fabcig') { st.cigs = 5; st.smokeUntil = nowMs() + 12000; st.nextSmoke = nowMs() + rnd(120000, 240000); }
-  if (a.type === 'cig') { st.cigs = 5; st.smokeUntil = nowMs() + 12000; st.nextSmoke = nowMs() + rnd(120000, 240000); }
+  if (a.type === 'fabcig') { st.cigs = 5; st.nextSmoke = nowMs() + rnd(120000, 240000); }
+  if (a.type === 'cig') { st.cigs = 5; st.nextSmoke = nowMs() + rnd(120000, 240000); }
   if (a.type === 'till') { st.fab = Math.min(100, st.fab + 10); say('Eco te posi somenar motovilc', 'bas'); setTimeout(() => { st.wine = (st.wine || 0) + 5; preview = { type: 'tanica', until: nowMs() + 4000 }; say('Tò, una tanica de vin da 5 litri!', 'fab', false); beep(660, .1); beep(880, .12, .12); beep(1100, .2, .26); save(); ui(); }, 2600); }
   if (a.type === 'mow') { drinkUp(); setTimeout(() => say('Grazie Fabricio!', 'bas'), 300); }
   if (a.type === 'mama' && a.home) { st.sleep = true; }
@@ -357,7 +320,7 @@ const WX_KEY = 'basiacco_wx';
 let wxShow = null;
 const WX = { d: { rain: 'Doman butta piova in saline!', sun: 'Doman sol spacca piere!' }, p: { rain: 'Dopodoman butta piova in saline!', sun: 'Dopodoman sol spacca piere!' } };
 const WXC = {};
-for (const [d, f] of [['d', 'w_d_'], ['p', 'w_p_']]) for (const k of ['rain', 'sun']) { const a = new Audio(f + k + '.mp3'); a.preload = 'auto'; WXC[WX[d][k]] = a; }
+for (const [d, f] of [['d', 'w_d_'], ['p', 'w_p_']]) for (const k of ['rain', 'sun']) { const a = new Audio('glas_' + f + k + '.wav'); a.preload = 'auto'; WXC[WX[d][k]] = a; }
 async function forecast() {
   let daily = null, old = false;
   say('Speta... vardo el ciel...', 'bas', false);
@@ -405,19 +368,23 @@ function checkDeath() {
   say('Basiacco xe morto de sede... R.I.P.', 'bas', false);
   [523, 494, 466, 440].forEach((f, i) => beep(f, .35, i * .4, .07));
 }
+// every now and then he pesters you for no reason
+const CHAT = 'Pa bel, coša te combini?';
+let nextChat = nowMs() + rnd(20000, 60000);
+const smoking = () => !st.dead && !st.sleep && (!busy() || (st.act.type === 'cig' && nowMs() - st.act.at >= 11000));
 function auto() {
   checkDeath(); if (st.dead) return;
   if (dryDays() >= WARN_D && nowMs() >= (st.nextBeg || 0) && !busy()) { st.nextBeg = nowMs() + 25000; startAct('ask', 4); say('Pa bel, dame subito una bira che sto per crepar de sede!', 'bas'); return; }
   if (st.sleep || busy()) return;
-  if (st.energy <= 0.5 && nowMs() - lastSay > 4000) { st.sleep = true; st.drunkSleep = false; say('Basiacco... massa straco...', 'bas'); setTimeout(() => say('Zzz... (spi)', 'bas'), 3200); save(); ui(); return; }
+  if (st.energy <= 0.5 && nowMs() - lastSay > 4000) { st.sleep = true; st.drunkSleep = false; say('Basiacco... massa straco...', 'bas'); setTimeout(() => say('Zzz... (spi)', 'bas'), 4300); save(); ui(); return; }
   if ((st.bladder || 0) >= 100 && nowMs() - lastSay > 4000) { startPee(); return; }
   if (nowMs() >= (st.nextSmoke || 0)) {
-    if (st.cigs > 0) { st.cigs--; st.smokeUntil = nowMs() + 12000; st.nextSmoke = nowMs() + rnd(120000, 240000); save(); ui(); }
+    if (st.cigs > 0) { st.cigs--; st.nextSmoke = nowMs() + rnd(120000, 240000); save(); ui(); }
     else {
       // too tired (0-1 energy bars): asks Fabricio instead of cycling
       if (st.energy < 37.5) {
-        st.nextSmoke = nowMs() + 30000; startAct('fabcig', 7); say('Da dame una čika daj, no go voja de andar xo in enca', 'bas');
-        setTimeout(() => { if (st.act && st.act.type === 'fabcig') say('Tò, ciapa... e fuma fora!', 'fab', false); }, 4300);
+        st.nextSmoke = nowMs() + 30000; startAct('fabcig', 8.5); say('Da dame una čika daj, no go voja de andar xo in enca', 'bas');
+        setTimeout(() => { if (st.act && st.act.type === 'fabcig') say('Tò, ciapa... e fuma fora!', 'fab', false); }, 5600);
         return;
       }
       // out of cigarettes: no licence, so he cycles to the tobacco shop and back
@@ -428,11 +395,12 @@ function auto() {
     return;
   }
   if (st.worry >= 100) { startAct('mama', 7, { home: true }); st.worry = 50; say(LINES.mama2, 'mama'); save(); return; }
-  if (st.thirst >= 60 && nowMs() >= st.nextAsk && nowMs() - lastSay > 5000) { st.nextAsk = nowMs() + rnd(20000, 30000); startAct('ask', 2.8); say(LINES.ask, 'bas'); }
+  if (st.thirst >= 60 && nowMs() >= st.nextAsk && nowMs() - lastSay > 5000) { st.nextAsk = nowMs() + rnd(20000, 30000); startAct('ask', 2.8); say(LINES.ask, 'bas'); return; }
+  if (nowMs() >= nextChat && nowMs() - lastSay > 5000) { nextChat = nowMs() + rnd(60000, 180000); say(CHAT, 'bas'); }
 }
 
 // ---------------- render LCD
-function cigSmoke(bx, by, t) {
+function cigSmoke(bx, by, t, riding = false) {
   // cigarette: white body with dark outline, glowing tip
   L.fillStyle = '#24301c'; L.fillRect((bx + 10) * PX, (by + 8) * PX - 2, PX * 4 + 2, PX + 4);
   L.fillStyle = '#ffffff'; L.fillRect((bx + 10) * PX, (by + 8) * PX, PX * 3, PX);
@@ -440,7 +408,7 @@ function cigSmoke(bx, by, t) {
   // smoke puffs rising and growing
   for (let i = 0; i < 6; i++) {
     const k = (t * .35 + i / 6) % 1, sz = 1 + Math.floor(k * 3);
-    const x = bx + 14 + Math.round(Math.sin(t * 1.6 + i * 1.3) * 2 + k * 4), y = by + 7 - Math.round(k * 12);
+    const x = bx + 14 + Math.round(Math.sin(t * 1.6 + i * 1.3) * 2 + k * (riding ? -18 : 4)), y = by + 7 - Math.round(k * 12); // on the bike the smoke trails behind him
     L.globalAlpha = .9 * (1 - k * .8); L.fillStyle = k < .5 ? '#5f6e48' : '#8e9a76';
     L.fillRect(x * PX, y * PX, PX * sz, PX * sz);
   }
@@ -471,6 +439,7 @@ function bikeRide(gx, gy, t, back) {
   const by = gy - 22 - bob;
   for (let j = 0; j < 14; j++) { const row = SP.bas[j]; for (let i = 0; i < row.length; i++) { const ch = row[i]; if (ch === '#' || ch === '+') px(gx - 2 + i, by + j, C[ch]); } }
   santaHat(gx - 2, by);
+  if (back) cigSmoke(gx - 2, by, t, true); // on the way there he has none left
   L.restore();
 }
 function tractor(gx, gy, t) {
@@ -641,7 +610,7 @@ function draw() {
   const bx = 10 + (a ? 0 : Math.round(Math.sin(t * .8) * 3)), by = 13 + (f2 && a !== 'drink' ? 1 : 0);
   const blink = Math.floor(t * 1.3) % 6 === 0;
   spr(blink ? 'basBlink' : 'bas', bx, by);
-  if (nowMs() < (st.smokeUntil || 0) && a !== 'drink') cigSmoke(bx, by, t);
+  if (a !== 'drink') cigSmoke(bx, by, t);
   if (a === 'drink') spr('beer', bx + 10, by + 5 - f2 * 3);
   else spr('beer', bx + 15, by + 12);
   if (st.belly > 20) { L.fillStyle = '#24301c'; L.fillRect((bx + 3) * PX, (by + 15) * PX, PX, PX); L.fillRect((bx + 12) * PX, (by + 15) * PX, PX, PX); }
@@ -662,7 +631,7 @@ function ui() {
   else w.hidden = true;
   $('stats').innerHTML = [
     ['Žeja', hearts(st.thirst, true)], ['Energija', hearts(st.energy)], ['Mama skrbi', hearts(st.worry, true)], ['Fabricio ga ima rad', hearts(st.fab)],
-    ['Šoldi', `<b>${st.coins}</b><small>tanica vina: ${(st.wine || 0).toFixed(1).replace('.', ',')} l</small>`], ['Trebuh', `<b>${(95 + st.belly / 4).toFixed(1)} kg</b>`], ['Starost', `<b>${age} ${age === 1 ? 'dan' : 'dni'}</b><small>Basiacco št. ${st.gen} · trofeje: ${st.trophies}</small>`], ['Čiki', `<b>${st.cigs}</b><small>${nowMs() < (st.smokeUntil || 0) ? 'ravno kadi' : 'v škatlici'}</small>`],
+    ['Šoldi', `<b>${st.coins}</b><small>tanica vina: ${(st.wine || 0).toFixed(1).replace('.', ',')} l</small>`], ['Trebuh', `<b>${(95 + st.belly / 4).toFixed(1)} kg</b>`], ['Starost', `<b>${age} ${age === 1 ? 'dan' : 'dni'}</b><small>Basiacco št. ${st.gen} · trofeje: ${st.trophies}</small>`], ['Čiki', `<b>${st.cigs}</b><small>${smoking() ? 'ravno kadi' : 'v škatlici'}</small>`],
   ].map(([l, v]) => `<div class="st"><small>${l}</small>${v}</div>`).join('');
   $('chL').innerHTML = todays().map(([id, txt]) => `<li class="${st.doneToday.includes(id) ? 'done' : ''}">${txt}</li>`).join('');
 }
