@@ -253,7 +253,7 @@ function endAct() {
   const a = st.act; st.act = null;
   if (!a) return;
   if (a.type === 'work') { const c = 3; st.coins += c; st.dayStats.earned += c; say('Fini! +' + c + ' šoldi', 'bas', false); beep(1200, .08); beep(1500, .1, .1); }
-  if (a.type === 'drunk') { st.sleep = true; st.drunkSleep = true; setTimeout(() => say('Zzz... (spi)', 'bas'), 200); }
+  if (a.type === 'drunk') { st.sleep = true; st.drunkSleep = true; st.drunkUntil = a.until + DRUNK_MIN * 60000; setTimeout(() => say('Zzz... (spi)', 'bas'), 200); }
   if (a.type === 'pee') { st.bladder = 0; say('Aaah...', 'bas', false); }
   if (a.type === 'fabcig') { st.cigs = 5; st.nextSmoke = nowMs() + rnd(120000, 240000); }
   if (a.type === 'cig') { st.cigs = 5; st.nextSmoke = nowMs() + rnd(120000, 240000); }
@@ -262,6 +262,8 @@ function endAct() {
   if (a.type === 'mama' && a.home) { st.sleep = true; }
   check(); save(); ui();
 }
+const DRUNK_MIN = 15; // minutes of drunk sleep before he can be woken
+const drunkLeft = () => st.sleep && st.drunkSleep ? Math.max(0, Math.ceil(((st.drunkUntil || 0) - nowMs()) / 60000)) : 0;
 const busy = () => !!st.act && st.act.type !== 'ask';
 const ACTS = [
   ['beer', 'Daj mu biro', () => st.coins >= 2 ? '2 šolda' : 'na upanje pri Fabriciu'],
@@ -269,7 +271,7 @@ const ACTS = [
   ['work', 'V službo', () => '+3 šoldi, utrudi ga'],
   ['walk', 'Sprehod po Formavivi', () => 'manjši trebuh'],
   ['mama', 'Pokliči mamo', () => 'mama manj skrbi'],
-  ['sleep', 'Spat domov', () => st.sleep ? (st.drunkSleep && st.thirst < 12.5 ? 'pijan spi, ne da se ga zbudit' : 'zbudi ga') : 'nabere energijo'],
+  ['sleep', 'Spat domov', () => st.sleep ? (drunkLeft() ? 'pijan spi še ' + drunkLeft() + ' min' : 'zbudi ga') : 'nabere energijo'],
   ['clean', 'Pospravi steklenice', () => st.bottles + ' na tleh'],
   ['till', 'Frezat vrt', () => 'da Fabricio posadi solato'],
   ['mow', 'Va segar erba', () => 'pokosi travo, zasluži biro'],
@@ -279,7 +281,7 @@ function act(k) {
   ac();
   if (st.dead) { say('Basiacco xe in Paradiso... Klikni "Nov Basiacco".', 'bas', false); return; }
   if (k === 'weather') { forecast(); return; }
-  if (k === 'sleep' && st.sleep && st.drunkSleep && st.thirst < 12.5) { say('Zzz... (spi)', 'bas'); setTimeout(() => say('Preveč je pijan. Zbudi ga, ko bo spet žejen.', 'bas', false), 2500); return; }
+  if (k === 'sleep' && drunkLeft()) { say('Zzz... (spi)', 'bas'); setTimeout(() => say('Preveč je pijan. Zbudi ga čez ' + drunkLeft() + ' min.', 'bas', false), 2500); return; }
   if (k === 'sleep' && st.sleep) st.drunkSleep = false;
   if (k === 'sleep') { st.sleep = !st.sleep; st.act = null; if (st.sleep) { const h = hour(); if (h >= 18 && h < 24) st.dayStats.homeEarly = true; say('Pa bel, son imbriago... vado dormir', 'bas'); } else { st.nextAsk = Math.max(st.nextAsk || 0, nowMs() + 12000); say('Chi xe?? Chi rompi le bale sta ora??', 'bas'); } return done(); }
   if (st.sleep) { say('Zzz... (spi)', 'bas'); return; }
